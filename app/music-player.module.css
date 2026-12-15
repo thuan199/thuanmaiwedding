@@ -9,3 +9,16 @@
 .buttons button { border: 1px solid #e8c5d2; border-radius: 50%; background: white; color: #913653; width: 42px; height: 42px; padding: 0; }
 .buttons button:disabled { opacity: .4; }
 .panel small { display: block; font-size: 12px; }
+
+/* Keep the floating player above decorative hearts and normal invitation panels. */
+.player { z-index: 1000; pointer-events: auto; }
+.panel { width: min(320px, calc(100vw - 32px)); box-sizing: border-box; max-height: 65vh; overflow-y: auto; }
+.heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; }
+.heading button { border: 0; background: transparent; color: inherit; font-size: 24px; padding: 0 6px; cursor: pointer; }
+.nowPlaying { font-size: 17px; font-weight: 600; margin: 10px 0; overflow-wrap: anywhere; }
+.trackList { display: grid; gap: 4px; border-top: 1px solid #e8c5d2; padding-top: 8px; }
+.track { display: grid; grid-template-columns: 24px minmax(0, 1fr) 20px; gap: 7px; align-items: center; text-align: left; color: #793b53; background: transparent; border: 0; border-radius: 8px; padding: 9px 6px; font: inherit; font-size: 13px; cursor: pointer; width: 100%; }
+.track span:nth-child(2) { overflow-wrap: anywhere; }
+.track.active { background: #f5dce6; font-weight: 600; }
+.track:hover { background: #f8e5ec; }
+.track:focus-visible, .disc:focus-visible { outline: 2px solid #913653; outline-offset: 2px; }
