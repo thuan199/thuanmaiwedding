@@ -5,6 +5,8 @@ import { parsePlaylist, validMusicUrl } from "@/lib/music-playlist";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { randomBytes } from "crypto";
+import { listGuests } from "@/lib/guest-list";
+import { cleanGuestName, classifyGuests, MAX_IMPORT_ROWS } from "@/lib/guest-import";
 const val = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 async function guard() {
   const user = await admin();
@@ -62,6 +64,38 @@ export async function saveGuest(f: FormData) {
   if (error || !data) throw Error("Không thể lưu khách mời");
   refresh();
 }
+// The browser parses Excel for preview; the server validates again and owns side/token.
+export async function importGuests(names: unknown, allowDuplicates: unknown): Promise<{
+  ok: boolean; message: string; created: number; skipped: number;
+}> {
+  const fail = (message: string) => ({ ok: false, message, created: 0, skipped: 0 });
+  const user = await admin();
+  if (!user) return fail("Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.");
+  if (!Array.isArray(names) || !names.length || names.length > MAX_IMPORT_ROWS ||
+      names.some(n => typeof n !== "string" || n.length > 1000) ||
+      typeof allowDuplicates !== "boolean") return fail("Danh sách không hợp lệ.");
+  try {
+    const existing = await listGuests(user.side);
+    const checked = classifyGuests(names.map(cleanGuestName), existing.map(g => g.guest_name));
+    if (checked.some(g => !g.valid)) return fail("Có tên khách không hợp lệ (tối đa 150 ký tự).");
+    const rows = checked.filter(g => allowDuplicates || !g.duplicate).map(g => ({
+      guest_name: g.name, side: user.side, token: randomBytes(12).toString("base64url"),
+    }));
+    const skipped = checked.length - rows.length;
+    if (rows.length) {
+      // One insert statement: no partially imported batches on a database error.
+      const { error } = await db().from("wedding_guests").insert(rows);
+      if (error) { console.error("importGuests", error.code); return fail("Không thể tạo thiệp. Vui lòng tải lại danh sách trước khi thử lại."); }
+      refresh();
+    }
+    return { ok: true, created: rows.length, skipped,
+      message: `Đã tạo ${rows.length} thiệp, bỏ qua ${skipped} khách trùng tên.` };
+  } catch (error) {
+    console.error("importGuests", error);
+    return fail("Không thể hoàn tất import. Vui lòng tải lại danh sách để kiểm tra trước khi thử lại.");
+  }
+}
+
 export async function deleteGuest(f: FormData) {
   const { c, side } = await guard();
   const { data, error } = await c

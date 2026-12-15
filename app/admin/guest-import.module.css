@@ -1,0 +1,12 @@
+.box { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 20px; }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+.file { display: grid; gap: 6px; font-size: 14px; }
+.summary { padding: 10px; background: var(--bg); border-radius: 10px; margin: 12px 0; }
+.preview { max-height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+.preview table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+.preview td, .preview th { padding: 8px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.preview th { position: sticky; top: 0; background: var(--paper); }
+.check { display: flex; gap: 8px; align-items: center; margin: 12px 0; font-size: 14px; }
+.check input { width: auto; }
+.success { color: #216648; }
+.error { color: #a32d3d; }
