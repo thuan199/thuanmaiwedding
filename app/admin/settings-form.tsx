@@ -2,7 +2,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import type { Settings } from "@/lib/types";
+import { isEventKey, type Settings, type Side } from "@/lib/types";
 import { saveSettings } from "./actions";
 import styles from "./settings-form.module.css";
 
@@ -181,8 +181,12 @@ const sections: Section[] = [
 
 export default function SettingsForm({
   settings,
+  side,
+  scope,
 }: {
   settings: Settings;
+  side: Side;
+  scope: "event" | "common";
 }) {
 
   // Khai báo kiểu dữ liệu rõ ràng để tránh lỗi TypeScript.
@@ -214,11 +218,11 @@ export default function SettingsForm({
   return (
     <section className="admin-panel">
 
-      <h2>Thông tin đám cưới</h2>
+      <h2>{scope === "common" ? "Thông tin dùng chung" : side === "groom" ? "Thông tin thiệp nhà trai" : "Thông tin thiệp nhà gái"}</h2>
 
       <p className={styles.intro}>
         Cập nhật từng nhóm thông tin bên dưới.
-        Ngày giờ được nhập theo giờ Việt Nam.
+        Ngày giờ được nhập theo giờ Việt Nam. {scope === "common" ? "Thay đổi áp dụng cho cả hai thiệp." : "Thay đổi chỉ áp dụng cho thiệp bên bạn."}
       </p>
 
       <form
@@ -227,7 +231,8 @@ export default function SettingsForm({
         className={`form ${styles.form}`}
       >
 
-        {sections.map((section, index) => (
+        <input type="hidden" name="scope" value={scope} />
+        {sections.map(section => ({...section, fields: section.fields.filter(field => isEventKey(field.key) === (scope === 'event'))})).filter(section => section.fields.length > 0).map((section, index) => (
           <fieldset
             className={styles.section}
             key={section.title}

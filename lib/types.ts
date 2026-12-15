@@ -1,3 +1,8 @@
+export type Side = "groom" | "bride";
+export const eventKeys = ["ceremony_title", "ceremony_time", "ceremony_address", "reception_time", "reception_address", "map_url", "map_embed_url", "message"] as const;
+export function isSide(value: unknown): value is Side { return value === "groom" || value === "bride"; }
+export function isEventKey(key: string): boolean { return (eventKeys as readonly string[]).includes(key); }
+
 export type Settings = {
     groom: string;
     bride: string;
@@ -23,7 +28,7 @@ export type Guest = {
     id: string;
     guest_name: string;
     token: string;
-    side: string;
+    side: Side;
     status: 'pending' | 'yes' | 'no';
     attendees: number;
     first_opened_at: string | null;

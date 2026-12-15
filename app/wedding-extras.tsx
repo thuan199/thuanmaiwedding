@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import type { Language } from '@/lib/invitation-i18n';
-import type { Settings, Guest } from '@/lib/types';
+import type { Settings, Guest, Side } from '@/lib/types';
 import { lunarDate } from '@/lib/lunar';
 const words = {
     vi: ['Âm lịch', 'nhuận', 'Thêm vào lịch', 'Dress code', 'Tự do', 'Sổ lưu bút', 'Lời chúc của bạn', 'Gửi lời chúc', 'Lời chúc đã được lưu!', 'Chưa lưu được. Vui lòng thử lại.', 'Chưa có lời chúc.', 'Hộp quà mừng', 'Nhấn để mở', 'Thông tin quà mừng sẽ được cập nhật.', 'Đóng', 'Chú rể', 'Cô dâu', 'Tên và lời chúc sẽ được hiển thị công khai. Mỗi thiệp có một lời chúc; gửi lại sẽ cập nhật lời chúc cũ.', 'Dùng link thiệp riêng để gửi lời chúc.', 'Không thể tải lời chúc.', 'Tải thêm lời chúc'],
@@ -54,9 +54,10 @@ type Wish = {
     message: string;
     created_at: string;
 };
-export function WeddingExtras({ settings: s, lang, guest }: {
+export function WeddingExtras({ settings: s, lang, guest, side }: {
     settings: Settings;
     lang: Language;
+    side: Side;
     guest?: Pick<Guest, 'guest_name' | 'token'>;
 }) {
     const w = words[lang];
@@ -66,7 +67,7 @@ export function WeddingExtras({ settings: s, lang, guest }: {
     const [name, setName] = useState('');
     const [wishes, setWishes] = useState<Wish[]>([]), [message, setMessage] = useState(''), [notice, setNotice] = useState<'saved' | 'failed' | 'slow' | ''>(''), [loading, setLoading] = useState(true), [loadError, setLoadError] = useState(false), [busy, setBusy] = useState(false), [gift, setGift] = useState(false), [limit, setLimit] = useState(100);
     async function load() { try {
-        const r = await fetch('/api/wishes?limit=' + limit, { cache: 'no-store' });
+        const r = await fetch('/api/wishes?side=' + side + '&limit=' + limit, { cache: 'no-store' });
         if (!r.ok)
             throw Error();
         setWishes(await r.json());
@@ -79,10 +80,10 @@ export function WeddingExtras({ settings: s, lang, guest }: {
         setLoading(false);
     } }
     useEffect(() => { void load(); const timer = window.setInterval(() => { if (!document.hidden)
-        void load(); }, 30000); return () => window.clearInterval(timer); }, [limit]);
+        void load(); }, 30000); return () => window.clearInterval(timer); }, [limit, side]);
     async function submit() { if ((!guest && !name.trim()) || !message.trim() || busy)
         return; setBusy(true); setNotice(''); try {
-        const r = await fetch('/api/wishes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: guest?.token, name: guest ? undefined : name.trim(), message }) });
+        const r = await fetch('/api/wishes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ side, token: guest?.token, name: guest ? undefined : name.trim(), message }) });
         if (r.status === 429) { setNotice('slow'); return; }
         if (!r.ok)
             throw Error();

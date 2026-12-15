@@ -24,6 +24,7 @@ const rows = {
  announce:['Hai gia đình trân trọng báo tin lễ thành hôn của con chúng tôi','Our two families are delighted to announce the wedding of our children','兩家謹此敬告小兒與小女的結婚喜訊','两家谨此敬告小儿与小女的结婚喜讯'],
  ceremonyAt:['Vào lúc','At','時間：','时间：'],
  ceremonyTitle:['Lễ thành hôn','Wedding ceremony','結婚典禮','结婚典礼'],
+ brideCeremonyTitle:['Lễ Vu Quy','Wedding ceremony at the bride’s home','女方出閣儀式','女方出阁仪式'],
  album:['Album ảnh','Photo album','婚紗相簿','婚纱相册'], photo:['Ảnh cưới','Wedding photo','婚紗照','婚纱照'],
  previous:['Ảnh trước','Previous photo','上一張照片','上一张照片'], next:['Ảnh tiếp','Next photo','下一張照片','下一张照片'],
  albumPending:['Album ảnh sẽ được cập nhật.','Photo album coming soon.','婚紗相簿即將更新。','婚纱相册即将更新。'],
