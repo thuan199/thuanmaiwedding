@@ -1,5 +1,9 @@
 @import url("https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap");
-:root {
+/* V2.1 - Wedding themes. Rice Green is also the existing default.
+   Only the Invitation component sets data-wedding-theme on <html>.
+   To add a theme, add its palette here and its name in invitation.tsx. */
+:root,
+html[data-wedding-theme="rice-green"] {
   --pink: #648a32;
   --deep: #3f5f27;
   --muted: #728363;
@@ -7,6 +11,59 @@
   --bg: #e8f0d8;
   --line: #c8dba8;
   --text: #526047;
+  --theme-ampersand: #91ad60;
+  --theme-seal-border: #b2cb8a;
+  --theme-control-border: #9fba73;
+  --theme-control-hover-border: #7ea043;
+  --theme-hover: #dfeacb;
+  --theme-countdown: #edf4df;
+  --theme-countdown-border: #d3e1b8;
+  --theme-track-active: #dce9c4;
+  --theme-family: #8b7770;
+  --theme-rgb: 100, 138, 50;
+  --theme-deep-rgb: 63, 95, 39;
+}
+
+html[data-wedding-theme="royal-blue"] {
+  --pink: #4169e1;
+  --deep: #2749a5;
+  --muted: #6b83b5;
+  --paper: #f8faff;
+  --bg: #e3ebff;
+  --line: #b5c8f5;
+  --text: #35466d;
+  --theme-ampersand: #7896e8;
+  --theme-seal-border: #9eb5ee;
+  --theme-control-border: #92abea;
+  --theme-control-hover-border: #5e7fdb;
+  --theme-hover: #d9e5ff;
+  --theme-countdown: #edf2ff;
+  --theme-countdown-border: #c8d6f7;
+  --theme-track-active: #d3dfff;
+  --theme-family: #6b83b5;
+  --theme-rgb: 65, 105, 225;
+  --theme-deep-rgb: 39, 73, 165;
+}
+
+html[data-wedding-theme="azure-blue"] {
+  --pink: #2196d3;
+  --deep: #176b9c;
+  --muted: #5c91ad;
+  --paper: #f5fcff;
+  --bg: #ddf3ff;
+  --line: #a9dbf5;
+  --text: #355b72;
+  --theme-ampersand: #66b9e4;
+  --theme-seal-border: #8fcce9;
+  --theme-control-border: #8ac7e5;
+  --theme-control-hover-border: #44a9db;
+  --theme-hover: #d2edfc;
+  --theme-countdown: #e9f7ff;
+  --theme-countdown-border: #c4e5f6;
+  --theme-track-active: #cde9fa;
+  --theme-family: #5c91ad;
+  --theme-rgb: 33, 150, 211;
+  --theme-deep-rgb: 23, 107, 156;
 }
 * {
   box-sizing: border-box;
@@ -71,7 +128,7 @@ h3 {
 }
 .hearts span {
   position: absolute;
-  color: #c66c8b;
+  color: var(--pink);
   opacity: 0.18;
   font-size: 19px;
   animation: float 6s ease-in-out infinite alternate;
@@ -93,7 +150,7 @@ h3 {
   background: var(--paper);
   border-radius: 28px;
   padding: 32px 24px;
-  box-shadow: 0 16px 50px #9a3a5c22;
+  box-shadow: 0 16px 50px rgba(var(--theme-rgb), 0.13);
   position: relative;
   overflow: hidden;
 }
@@ -101,7 +158,7 @@ h3 {
 .envelope:after {
   content: "";
   position: absolute;
-  background: #f7c0d1;
+  background: var(--line);
   width: 110px;
   height: 110px;
   border-radius: 50%;
@@ -119,7 +176,7 @@ h3 {
   margin: 0 auto 24px;
   width: 94px;
   height: 94px;
-  border: 1px solid #dba6b9;
+  border: 1px solid var(--theme-seal-border);
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -144,7 +201,7 @@ h3 {
   display: block;
   font-size: 28px;
   letter-spacing: 0;
-  color: #c48ba0;
+  color: var(--theme-ampersand);
   font-weight: 300;
   margin: 8px;
 }
@@ -178,11 +235,11 @@ h3 {
 }
 .outline {
   background: transparent;
-  border: 1px solid #cb8ba3;
+  border: 1px solid var(--theme-outline-border, #cb8ba3);
   color: var(--deep);
 }
 .outline:hover {
-  background: #f7e1e9;
+  background: var(--theme-outline-hover, #f7e1e9);
 }
 .danger {
   border: 1px solid #dba5a5;
@@ -245,13 +302,13 @@ h3 {
   margin: auto;
   border: 4px solid white;
   border-radius: 180px 180px 16px 16px;
-  box-shadow: 0 8px 24px #9b3e6030;
+  box-shadow: 0 8px 24px rgba(var(--theme-rgb), 0.19);
 }
 .placeholder {
   display: grid;
   align-content: center;
   justify-items: center;
-  background: linear-gradient(140deg, #fdf3f6, #edb9cc);
+  background: linear-gradient(140deg, var(--paper), var(--line));
   padding: 16px;
 }
 .placeholder span {
@@ -267,7 +324,7 @@ h3 {
 .panel {
   border-radius: 20px;
   background: var(--paper);
-  box-shadow: 0 7px 20px #a74b6b13;
+  box-shadow: 0 7px 20px var(--theme-panel-shadow, #a74b6b13);
 }
 .panel h2 {
   font-size: 26px;
@@ -310,7 +367,7 @@ h3 {
   margin: auto;
   border: 5px solid white;
   border-radius: 18px;
-  box-shadow: 0 10px 24px #9a3a5c30;
+  box-shadow: 0 10px 24px rgba(var(--theme-rgb), 0.19);
   overflow: hidden;
   background: #fff;
 }
@@ -352,7 +409,7 @@ h3 {
 }
 .countdown div {
   padding: 8px 3px;
-  background: #f9e7ee;
+  background: var(--theme-countdown);
   border-radius: 12px;
 }
 .countdown strong {
@@ -397,12 +454,12 @@ footer span {
   color: white;
   border-radius: 50%;
   font-size: 24px;
-  box-shadow: 0 4px 18px #9a3a5c44;
+  box-shadow: 0 4px 18px rgba(var(--theme-rgb), 0.27);
 }
 .lightbox {
   position: fixed;
   inset: 0;
-  background: #180d14ed;
+  background: rgba(15, 19, 24, 0.93);
   z-index: 10;
   display: flex;
   align-items: center;
@@ -696,8 +753,8 @@ textarea {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 3px;
   padding: 4px;
-  background: #f7e5eb;
-  border: 1px solid #efd4df;
+  background: var(--bg);
+  border: 1px solid var(--line);
   border-radius: 14px;
   margin: 0 auto 22px;
   width: 100%;
@@ -716,9 +773,9 @@ textarea {
   white-space: nowrap;
 }
 .language-picker button[aria-pressed="true"] {
-  background: #fffafb;
-  border-color: #e8bdcc;
-  box-shadow: 0 2px 5px #9a3a5c12;
+  background: var(--paper);
+  border-color: var(--line);
+  box-shadow: 0 2px 5px rgba(var(--theme-rgb), 0.07);
   font-weight: 650;
 }
 .language-picker button:focus-visible {
@@ -769,7 +826,7 @@ html:lang(zh-CN) body {
   border-radius: 17px;
   overflow: hidden;
   background: #fff;
-  box-shadow: 0 9px 22px #8d315438;
+  box-shadow: 0 9px 22px rgba(var(--theme-deep-rgb), 0.22);
   transform: translate(-50%, -50%) scale(0.7);
   opacity: 0;
   pointer-events: none;
@@ -874,7 +931,7 @@ html:lang(zh-CN) body {
   background: var(--pink);
   color: white;
   font-weight: 700;
-  box-shadow: 0 3px 10px #b9467040;
+  box-shadow: 0 3px 10px rgba(var(--theme-rgb), 0.25);
 }
 .dress-code,
 .guestbook,
@@ -889,7 +946,7 @@ html:lang(zh-CN) body {
   border-radius: 50%;
   background: #fff;
   border: 1px solid var(--line);
-  box-shadow: 0 3px 8px #b9467020;
+  box-shadow: 0 3px 8px rgba(var(--theme-rgb), 0.125);
 }
 .wish-form {
   display: grid;
@@ -921,7 +978,7 @@ html:lang(zh-CN) body {
 }
 .emoji-bar button {
   border: 0;
-  background: #f9e6ec;
+  background: var(--bg);
   border-radius: 8px;
   padding: 5px;
   font-size: 1.2rem;
@@ -972,10 +1029,10 @@ html:lang(zh-CN) body {
 .gift-envelopes span {
   width: 112px;
   height: 145px;
-  background: linear-gradient(145deg, #fff8f4 45%, #f3c6d5 46%, #fff8f4 48%);
-  border: 1px solid #f1c7d4;
+  background: linear-gradient(145deg, var(--paper) 45%, var(--line) 46%, var(--paper) 48%);
+  border: 1px solid var(--line);
   border-radius: 8px;
-  box-shadow: 0 8px 18px #8d315433;
+  box-shadow: 0 8px 18px rgba(var(--theme-deep-rgb), 0.20);
   display: grid;
   place-items: center;
   color: var(--deep);
@@ -989,7 +1046,7 @@ html:lang(zh-CN) body {
 .gift-modal {
   position: fixed;
   inset: 0;
-  background: #351b2ac4;
+  background: rgba(var(--theme-deep-rgb), 0.77);
   z-index: 1000;
   display: flex;
   align-items: center;
@@ -1100,7 +1157,7 @@ html:lang(zh-CN) body {
     font-size: 12px;
     font-weight: 400;
     line-height: 1.6;
-    color: #8b7770;
+    color: var(--theme-family);
     margin-top: 6px;
     margin-bottom: 0;
     text-align: center;
@@ -1128,7 +1185,7 @@ html:lang(zh-CN) body {
     font-size: 12px;
     font-weight: 400;
     line-height: 1.5;
-    color: #8b7770;
+    color: var(--theme-family);
     margin-top: auto;
     padding-top: 4px;
     margin-bottom: 0;
@@ -1136,7 +1193,7 @@ html:lang(zh-CN) body {
     overflow-wrap: anywhere;
 }
 
-/* LANGUAGE PICKER - GREEN THEME */
+/* LANGUAGE PICKER - THEME */
 
 .language-picker {
     background: var(--bg);
@@ -1150,24 +1207,24 @@ html:lang(zh-CN) body {
 .language-picker button[aria-pressed="true"] {
     background: var(--paper);
     border-color: var(--line);
-    box-shadow: 0 2px 5px #648a3220;
+    box-shadow: 0 2px 5px rgba(var(--theme-rgb), 0.125);
 }
 
 .language-picker button:focus-visible {
     outline-color: var(--pink);
 }
 
-/* GREEN THEME - COVER DECORATION */
+/* THEME - COVER DECORATION */
 
 /* Hai goc trang tri cua thiep */
 .envelope::before,
 .envelope::after {
-    background: #c8dba8;
+    background: var(--line);
 }
 
 /* Vien tron bao quanh trai tim */
 .seal {
-    border-color: #b2cb8a;
+    border-color: var(--theme-seal-border);
     color: var(--pink);
 }
 
@@ -1175,7 +1232,7 @@ html:lang(zh-CN) body {
 .couple span,
 .cover .envelope .couple span,
 .ceremony-couple span {
-    color: #91ad60;
+    color: var(--theme-ampersand);
 }
 
 /* Trai tim chuyen dong o nen */
@@ -1185,32 +1242,32 @@ html:lang(zh-CN) body {
 
 /* Bong mo cua bia thiep */
 .envelope {
-    box-shadow: 0 16px 50px #648a3222;
+    box-shadow: 0 16px 50px rgba(var(--theme-rgb), 0.13);
 }
 
-/* GREEN THEME - ALBUM CONTROLS + COUNTDOWN */
+/* THEME - ALBUM CONTROLS + COUNTDOWN */
 
 /* Nut tron chuyen anh / tam dung */
 .album-controls .outline {
-  border-color: #9fba73;
+  border-color: var(--theme-control-border);
   color: var(--deep);
   background: rgba(255, 255, 255, 0.65);
 }
 
 .album-controls .outline:hover {
-  background: #dfeacb;
-  border-color: #7ea043;
+  background: var(--theme-hover);
+  border-color: var(--theme-control-hover-border);
 }
 
 /* Neu muon vong tron nhin xanh hon */
 .album-controls button {
-  box-shadow: 0 2px 8px #648a3218;
+  box-shadow: 0 2px 8px rgba(var(--theme-rgb), 0.094);
 }
 
 /* O nen dem nguoc */
 .countdown div {
-  background: #edf4df;
-  border: 1px solid #d3e1b8;
+  background: var(--theme-countdown);
+  border: 1px solid var(--theme-countdown-border);
 }
 
 /* Chu trong countdown */
@@ -1220,4 +1277,19 @@ html:lang(zh-CN) body {
 
 .countdown small {
   color: var(--muted);
+}
+
+/* Public invitation only: shared buttons/panels must not recolor Admin. */
+html[data-wedding-theme] {
+  --theme-outline-border: var(--theme-control-border);
+  --theme-outline-hover: var(--theme-hover);
+  --theme-panel-shadow: rgba(var(--theme-rgb), 0.075);
+}
+
+html[data-wedding-theme] .lightbox .outline {
+  color: white;
+  border-color: rgba(255, 255, 255, 0.65);
+}
+html[data-wedding-theme] .lightbox .outline:hover {
+  background: rgba(255, 255, 255, 0.15);
 }
