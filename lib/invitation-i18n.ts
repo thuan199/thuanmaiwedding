@@ -22,6 +22,7 @@ const rows = {
  ceremony:['Thông tin lễ cưới','Wedding ceremony','婚禮資訊','婚礼信息'],
  groomFamily:['NHÀ TRAI','GROOM’S FAMILY','男方家屬','男方家属'], brideFamily:['NHÀ GÁI','BRIDE’S FAMILY','女方家屬','女方家属'],
  announce:['Hai gia đình trân trọng báo tin lễ thành hôn của con chúng tôi','Our two families are delighted to announce the wedding of our children','兩家謹此敬告小兒與小女的結婚喜訊','两家谨此敬告小儿与小女的结婚喜讯'],
+ brideAnnounce:['Hai gia đình trân trọng báo tin lễ vu quy của con chúng tôi','Our two families are delighted to announce the wedding of our children at the bride’s home','兩家謹此敬告小女與小兒的結婚喜訊','两家谨此敬告小女与小儿的结婚喜讯'],
  ceremonyAt:['Vào lúc','At','時間：','时间：'],
  ceremonyTitle:['Lễ thành hôn','Wedding ceremony','結婚典禮','结婚典礼'],
  brideCeremonyTitle:['Lễ Vu Quy','Wedding ceremony at the bride’s home','女方出閣儀式','女方出阁仪式'],
