@@ -667,10 +667,25 @@ export default function Invitation({
             <p className="eyebrow">{t("receptionTime")}</p>
             <div className="big-time">{timeText(s.reception_time, lang)}</div>
             <p>{dateText(s.reception_time, lang)}</p>
+
             <p className="eyebrow">{t("venue")}</p>
-            <p style={{ overflowWrap: "anywhere", whiteSpace: "pre-line", marginBottom: "24px" }}>
-              {s.reception_address || t("venuePending")}
+
+            <p
+              className="reception-address"
+              style={{
+                fontSize: "14px",
+                fontWeight: 350,
+                color: "var(--deep)",
+                lineHeight: 1.6,
+                textAlign: "center",
+                overflowWrap: "anywhere",
+                whiteSpace: "pre-line",
+                margin: "10px 0 28px",
+              }}
+            >
+              <strong>{s.reception_address || t("venuePending")}</strong>
             </p>
+
             {s.reception_time && (
               <>
                 <p className="eyebrow">{t("countdown")}</p>
@@ -679,30 +694,31 @@ export default function Invitation({
               </>
             )}
           </section>
-          {(s.map_embed_url.startsWith("https://www.google.com/maps/embed?") || safe(s.map_url)) && (
-          <section className="panel">
-            <h3>{t("directionsTitle")}</h3>
-            {s.map_embed_url.startsWith(
-              "https://www.google.com/maps/embed?",
-            ) && (
-              <iframe
-                title={t("map")}
-                src={s.map_embed_url}
-                loading="lazy"
-                referrerPolicy="no-referrer"
-              />
-            )}
-            {safe(s.map_url) && (
-              <a
-                className="primary link"
-                href={s.map_url}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {t("directions")} ↗
-              </a>
-            )}
-          </section>
+          {(s.map_embed_url.startsWith("https://www.google.com/maps/embed?") ||
+            safe(s.map_url)) && (
+            <section className="panel">
+              <h3>{t("directionsTitle")}</h3>
+              {s.map_embed_url.startsWith(
+                "https://www.google.com/maps/embed?",
+              ) && (
+                <iframe
+                  title={t("map")}
+                  src={s.map_embed_url}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                />
+              )}
+              {safe(s.map_url) && (
+                <a
+                  className="primary link"
+                  href={s.map_url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {t("directions")} ↗
+                </a>
+              )}
+            </section>
           )}
           <WeddingExtras settings={s} lang={lang} guest={guest} side={side} />
           <footer>

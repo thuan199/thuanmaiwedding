@@ -1301,10 +1301,11 @@ html[data-wedding-theme] .lightbox .outline:hover {
 
 /* RECEPTION ADDRESS */
 
-.reception-address {
-    font-size: 19px;
+/* RECEPTION ADDRESS - HIGHLIGHT */
+.invitation .panel .reception-address {
+    font-size: 20px;
     font-weight: 700;
-    color: var(--pink);
+    color: var(--deep);
     line-height: 1.6;
     text-align: center;
     overflow-wrap: anywhere;
