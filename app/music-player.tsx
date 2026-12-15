@@ -42,7 +42,7 @@ const labels = {
 const songNames: Record<string, string> = {
   sugar: "Sugar",
   youarethereason: "You Are the Reason",
-  cantakemyeyesoffyou: "Can't Take My Eyes Off You",
+  riverflowsinyou: "River Flows In You",
   canttakemyeyesoffyou: "Can't Take My Eyes Off You",
   imyours: "I'm Yours",
   walkwithme: "Walk With Me",
