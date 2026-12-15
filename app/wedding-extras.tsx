@@ -332,11 +332,6 @@ export function WeddingExtras({
   }
   return (
     <>
-      <section className="dress-code">
-        <h3>{w[3]}</h3>
-        <p>{w[4]}</p>
-        <span className="dress-dot" aria-hidden="true" />
-      </section>
       <section className="guestbook">
         <h3>{w[5]}</h3>
         {
