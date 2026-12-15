@@ -192,6 +192,54 @@ function Countdown({ date, lang }: { date: string; lang: Language }) {
     </div>
   );
 }
+// V2.1 - Select a different wedding theme on each page load in this tab.
+const weddingThemes = ["rice-green", "royal-blue", "azure-blue"] as const;
+type WeddingTheme = (typeof weddingThemes)[number];
+const weddingThemeKey = "wedding-last-theme";
+
+function pickWeddingTheme(previous: string | null): WeddingTheme {
+  const choices = weddingThemes.filter((theme) => theme !== previous);
+  return choices[Math.floor(Math.random() * choices.length)];
+}
+
+function useRandomWeddingTheme() {
+  const selectedTheme = useRef<WeddingTheme | null>(null);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const previousAttribute = root.getAttribute("data-wedding-theme");
+
+    // Keep the same selection if React Strict Mode reruns this effect.
+    if (selectedTheme.current === null) {
+      let previous: string | null = null;
+      try {
+        previous = sessionStorage.getItem(weddingThemeKey);
+      } catch {
+        // Private mode or blocked storage: random selection still works.
+      }
+
+      selectedTheme.current = pickWeddingTheme(previous);
+
+      try {
+        sessionStorage.setItem(weddingThemeKey, selectedTheme.current);
+      } catch {
+        // Storage is optional; the selected theme is still applied below.
+      }
+    }
+
+    root.setAttribute("data-wedding-theme", selectedTheme.current);
+
+    // Do not carry the wedding theme into Admin on client-side navigation.
+    return () => {
+      if (previousAttribute === null) {
+        root.removeAttribute("data-wedding-theme");
+      } else {
+        root.setAttribute("data-wedding-theme", previousAttribute);
+      }
+    };
+  }, []);
+}
+
 export default function Invitation({
   settings: s,
   photos,
@@ -203,6 +251,7 @@ export default function Invitation({
   side: Side;
   guest?: Pick<Guest, "guest_name" | "token" | "status" | "attendees">;
 }) {
+  useRandomWeddingTheme();
   const [opened, setOpened] = useState(false);
   const [lang, setLang] = useState<Language>("vi");
   const t = (key: TextKey) => translate(lang, key);
