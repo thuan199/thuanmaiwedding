@@ -37,6 +37,7 @@ const rows = {
  map:['Bản đồ địa điểm cưới','Wedding venue map','婚宴地圖','婚宴地图'],
  venuePending:['Địa điểm sẽ được cập nhật','Venue to be announced','地點待公布','地点待公布'],
  directions:['Chỉ đường Google Maps','Directions on Google Maps','Google 地圖導航','Google 地图导航'],
+ directionsTitle:['Chỉ đường đến tiệc cưới','Directions to the reception','婚宴交通指引','婚宴交通指引'],
  message:['Sự hiện diện của quý khách là niềm vinh hạnh của gia đình chúng tôi.','Your presence would be an honor to our families.','您的蒞臨是我們兩家人的榮幸。','您的莅临是我们两家人的荣幸。'],
  mute:['Tắt nhạc','Mute music','關閉音樂','关闭音乐'], unmute:['Bật nhạc','Play music','播放音樂','播放音乐'], close:['Đóng','Close','關閉','关闭']
 } as const;

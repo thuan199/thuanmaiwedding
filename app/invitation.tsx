@@ -667,6 +667,10 @@ export default function Invitation({
             <p className="eyebrow">{t("receptionTime")}</p>
             <div className="big-time">{timeText(s.reception_time, lang)}</div>
             <p>{dateText(s.reception_time, lang)}</p>
+            <p className="eyebrow">{t("venue")}</p>
+            <p style={{ overflowWrap: "anywhere", whiteSpace: "pre-line", marginBottom: "24px" }}>
+              {s.reception_address || t("venuePending")}
+            </p>
             {s.reception_time && (
               <>
                 <p className="eyebrow">{t("countdown")}</p>
@@ -675,8 +679,9 @@ export default function Invitation({
               </>
             )}
           </section>
+          {(s.map_embed_url.startsWith("https://www.google.com/maps/embed?") || safe(s.map_url)) && (
           <section className="panel">
-            <h3>{t("venue")}</h3>
+            <h3>{t("directionsTitle")}</h3>
             {s.map_embed_url.startsWith(
               "https://www.google.com/maps/embed?",
             ) && (
@@ -687,7 +692,6 @@ export default function Invitation({
                 referrerPolicy="no-referrer"
               />
             )}
-            <p>{s.reception_address || t("venuePending")}</p>
             {safe(s.map_url) && (
               <a
                 className="primary link"
@@ -699,6 +703,7 @@ export default function Invitation({
               </a>
             )}
           </section>
+          )}
           <WeddingExtras settings={s} lang={lang} guest={guest} side={side} />
           <footer>
             <p>
