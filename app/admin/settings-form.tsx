@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useActionState, useState } from "react";
@@ -60,6 +59,16 @@ const sections: Section[] = [
         key: "bride_family",
         label: "Thông tin nhà gái",
         multiline: true,
+      },
+      {
+        key: "groom_family_address",
+        label: "Địa chỉ nhà trai",
+        hint: "Chỉ cần ghi xã/phường, tỉnh/thành phố.",
+      },
+      {
+        key: "bride_family_address",
+        label: "Địa chỉ nhà gái",
+        hint: "Chỉ cần ghi xã/phường, tỉnh/thành phố.",
       },
     ],
   },
@@ -188,12 +197,11 @@ export default function SettingsForm({
   side: Side;
   scope: "event" | "common";
 }) {
-
   // Khai báo kiểu dữ liệu rõ ràng để tránh lỗi TypeScript.
-  const [result, action, pending] = useActionState<
-    SaveResult,
-    FormData
-  >(saveSettings, initialState);
+  const [result, action, pending] = useActionState<SaveResult, FormData>(
+    saveSettings,
+    initialState,
+  );
 
   const [values, setValues] = useState(settings);
   const [dirty, setDirty] = useState(false);
@@ -217,12 +225,20 @@ export default function SettingsForm({
 
   return (
     <section className="admin-panel">
-
-      <h2>{scope === "common" ? "Thông tin dùng chung" : side === "groom" ? "Thông tin thiệp nhà trai" : "Thông tin thiệp nhà gái"}</h2>
+      <h2>
+        {scope === "common"
+          ? "Thông tin dùng chung"
+          : side === "groom"
+            ? "Thông tin thiệp nhà trai"
+            : "Thông tin thiệp nhà gái"}
+      </h2>
 
       <p className={styles.intro}>
-        Cập nhật từng nhóm thông tin bên dưới.
-        Ngày giờ được nhập theo giờ Việt Nam. {scope === "common" ? "Thay đổi áp dụng cho cả hai thiệp." : "Thay đổi chỉ áp dụng cho thiệp bên bạn."}
+        Cập nhật từng nhóm thông tin bên dưới. Ngày giờ được nhập theo giờ Việt
+        Nam.{" "}
+        {scope === "common"
+          ? "Thay đổi áp dụng cho cả hai thiệp."
+          : "Thay đổi chỉ áp dụng cho thiệp bên bạn."}
       </p>
 
       <form
@@ -230,50 +246,41 @@ export default function SettingsForm({
         onSubmit={() => setDirty(false)}
         className={`form ${styles.form}`}
       >
-
         <input type="hidden" name="scope" value={scope} />
-        {sections.map(section => ({...section, fields: section.fields.filter(field => isEventKey(field.key) === (scope === 'event'))})).filter(section => section.fields.length > 0).map((section, index) => (
-          <fieldset
-            className={styles.section}
-            key={section.title}
-          >
+        {sections
+          .map((section) => ({
+            ...section,
+            fields: section.fields.filter(
+              (field) => isEventKey(field.key) === (scope === "event"),
+            ),
+          }))
+          .filter((section) => section.fields.length > 0)
+          .map((section, index) => (
+            <fieldset className={styles.section} key={section.title}>
+              <legend className={styles.legend}>
+                <span className={styles.number}>
+                  {String(index + 1).padStart(2, "0")}
+                </span>
 
-            <legend className={styles.legend}>
-              <span className={styles.number}>
-                {String(index + 1).padStart(2, "0")}
-              </span>
+                {section.title}
+              </legend>
 
-              {section.title}
-            </legend>
+              <p className={styles.description}>{section.description}</p>
 
-            <p className={styles.description}>
-              {section.description}
-            </p>
-
-            <div className={styles.fields}>
-
-              {section.fields.map(
-                ({ key, label, multiline, wide, hint }) => (
-                  <label
-                    key={key}
-                    className={wide ? styles.wide : undefined}
-                  >
-
+              <div className={styles.fields}>
+                {section.fields.map(({ key, label, multiline, wide, hint }) => (
+                  <label key={key} className={wide ? styles.wide : undefined}>
                     <span>
                       {label}
 
-                      {key === "groom" || key === "bride"
-                        ? " *"
-                        : ""}
+                      {key === "groom" || key === "bride" ? " *" : ""}
                     </span>
 
                     {multiline ? (
                       <textarea
                         name={key}
                         value={values[key]}
-                        onChange={(e) =>
-                          change(key, e.target.value)
-                        }
+                        onChange={(e) => change(key, e.target.value)}
                         readOnly={pending}
                         rows={key === "music_url" ? 6 : undefined}
                         placeholder={
@@ -293,74 +300,43 @@ export default function SettingsForm({
                               : "text"
                         }
                         value={values[key]}
-                        onChange={(e) =>
-                          change(key, e.target.value)
-                        }
+                        onChange={(e) => change(key, e.target.value)}
                         readOnly={pending}
-                        required={
-                          key === "groom" ||
-                          key === "bride"
-                        }
+                        required={key === "groom" || key === "bride"}
                       />
                     )}
 
-                    {hint && (
-                      <small className={styles.hint}>
-                        {hint}
-                      </small>
-                    )}
-
+                    {hint && <small className={styles.hint}>{hint}</small>}
                   </label>
-                )
-              )}
-
-            </div>
-          </fieldset>
-        ))}
+                ))}
+              </div>
+            </fieldset>
+          ))}
 
         {/* SAVE BUTTON */}
 
         <div className={styles.footer}>
+          <span>Thay đổi chỉ được áp dụng sau khi lưu.</span>
 
-          <span>
-            Thay đổi chỉ được áp dụng sau khi lưu.
-          </span>
-
-          <button
-            className="primary"
-            type="submit"
-            disabled={pending}
-          >
-            {pending
-              ? "Đang lưu..."
-              : "Lưu toàn bộ thông tin"}
+          <button className="primary" type="submit" disabled={pending}>
+            {pending ? "Đang lưu..." : "Lưu toàn bộ thông tin"}
           </button>
-
         </div>
 
         {/* SAVE RESULT MESSAGE */}
 
         {!pending && !dirty && result.status !== "idle" && (
           <div
-            role={
-              result.status === "error"
-                ? "alert"
-                : "status"
-            }
+            role={result.status === "error" ? "alert" : "status"}
             className={`${styles.notice} ${
-              result.status === "success"
-                ? styles.success
-                : styles.error
+              result.status === "success" ? styles.success : styles.error
             }`}
           >
-
             {result.status === "success" ? "✓ " : "⚠ "}
 
             {result.message}
-
           </div>
         )}
-
       </form>
     </section>
   );

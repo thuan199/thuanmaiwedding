@@ -1,12 +1,12 @@
 @import url("https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap");
 :root {
-  --pink: #b94670;
-  --deep: #8d3154;
-  --muted: #865e6d;
-  --paper: #fffafb;
-  --bg: #f9d9e3;
-  --line: #e9becd;
-  --text: #4e3540;
+  --pink: #648a32;
+  --deep: #3f5f27;
+  --muted: #728363;
+  --paper: #f9fbf4;
+  --bg: #e8f0d8;
+  --line: #c8dba8;
+  --text: #526047;
 }
 * {
   box-sizing: border-box;
@@ -1029,4 +1029,132 @@ html:lang(zh-CN) body {
   line-height: 1.35;
   white-space: nowrap;
   letter-spacing: -0.02em;
+}
+
+/* FAMILY ADDRESS */
+
+.families .family-address {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.6;
+    color: #8b7770;
+    margin-top: 6px;
+    margin-bottom: 0;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+/* FAMILY ADDRESS ALIGNMENT */
+
+.families {
+    align-items: stretch;
+}
+
+.families > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.families > div > p:not(.family-address) {
+    flex: 1;
+    margin-bottom: 0;
+}
+
+.families .family-address {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #8b7770;
+    margin-top: auto;
+    padding-top: 4px;
+    margin-bottom: 0;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+/* LANGUAGE PICKER - GREEN THEME */
+
+.language-picker {
+    background: var(--bg);
+    border-color: var(--line);
+}
+
+.language-picker button {
+    color: var(--deep);
+}
+
+.language-picker button[aria-pressed="true"] {
+    background: var(--paper);
+    border-color: var(--line);
+    box-shadow: 0 2px 5px #648a3220;
+}
+
+.language-picker button:focus-visible {
+    outline-color: var(--pink);
+}
+
+/* GREEN THEME - COVER DECORATION */
+
+/* Hai goc trang tri cua thiep */
+.envelope::before,
+.envelope::after {
+    background: #c8dba8;
+}
+
+/* Vien tron bao quanh trai tim */
+.seal {
+    border-color: #b2cb8a;
+    color: var(--pink);
+}
+
+/* Dau & giua ten co dau va chu re */
+.couple span,
+.cover .envelope .couple span,
+.ceremony-couple span {
+    color: #91ad60;
+}
+
+/* Trai tim chuyen dong o nen */
+.hearts span {
+    color: var(--pink);
+}
+
+/* Bong mo cua bia thiep */
+.envelope {
+    box-shadow: 0 16px 50px #648a3222;
+}
+
+/* GREEN THEME - ALBUM CONTROLS + COUNTDOWN */
+
+/* Nut tron chuyen anh / tam dung */
+.album-controls .outline {
+  border-color: #9fba73;
+  color: var(--deep);
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.album-controls .outline:hover {
+  background: #dfeacb;
+  border-color: #7ea043;
+}
+
+/* Neu muon vong tron nhin xanh hon */
+.album-controls button {
+  box-shadow: 0 2px 8px #648a3218;
+}
+
+/* O nen dem nguoc */
+.countdown div {
+  background: #edf4df;
+  border: 1px solid #d3e1b8;
+}
+
+/* Chu trong countdown */
+.countdown strong {
+  color: var(--deep);
+}
+
+.countdown small {
+  color: var(--muted);
 }
