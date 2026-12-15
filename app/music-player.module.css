@@ -1,0 +1,11 @@
+.player { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 30; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.disc { width: 48px; height: 48px; border: 1px solid #fff; border-radius: 50%; background: #a63e64; color: white; box-shadow: 0 4px 18px #9a3a5c44; display: grid; place-items: center; padding: 0; }
+.disc span { display: inline-block; font-size: 25px; }
+.spinning { animation: rotateDisc 5s linear infinite; }
+@keyframes rotateDisc { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinning { animation: none; } }
+.panel { width: min(250px, calc(100vw - 32px)); background: #fffafb; color: #913653; border: 1px solid #e8c5d2; border-radius: 15px; padding: 14px; box-shadow: 0 5px 20px #9a3a5c33; text-align: center; }
+.buttons { display: flex; justify-content: center; gap: 8px; margin: 8px 0; }
+.buttons button { border: 1px solid #e8c5d2; border-radius: 50%; background: white; color: #913653; width: 42px; height: 42px; padding: 0; }
+.buttons button:disabled { opacity: .4; }
+.panel small { display: block; font-size: 12px; }

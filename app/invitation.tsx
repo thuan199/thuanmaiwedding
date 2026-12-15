@@ -1,5 +1,6 @@
 'use client';
 import FitName from './fit-name';
+import { useWeddingMusic } from './music-player';
 import nameStyles from './fit-name.module.css';
 import { WeddingCalendar, WeddingExtras } from './wedding-extras';
 import { lunarDate } from '@/lib/lunar';
@@ -86,8 +87,7 @@ export default function Invitation({ settings: s, photos, guest }: {
     const touchStart = useRef<number | null>(null);
     const [albumPaused, setAlbumPaused] = useState(false);
     const [zoom, setZoom] = useState(false);
-    const [playing, setPlaying] = useState(false);
-    const audio = useRef<HTMLAudioElement>(null);
+    const music = useWeddingMusic(s.music_url, lang);
     const name = guest?.guest_name ?? t('guest');
     const date = s.reception_time || s.ceremony_time;
     const images = photos.filter(p => safe(p.url));
@@ -99,9 +99,8 @@ export default function Invitation({ settings: s, photos, guest }: {
         window.clearTimeout(timer);
         setIndex(i => (i + 1) % images.length);
     } }; document.addEventListener('visibilitychange', resume); return () => { window.clearTimeout(timer); document.removeEventListener('visibilitychange', resume); }; }, [opened, zoom, albumPaused, images.length, index]);
-    const open = () => { setOpened(true); window.scrollTo(0, 0); if (guest)
-        void fetch('/api/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: guest.token }) }).catch(() => { }); if (audio.current)
-        void audio.current.play().then(() => setPlaying(true)).catch(() => { }); };
+    const open = () => { music.start(); setOpened(true); window.scrollTo(0, 0); if (guest)
+        void fetch('/api/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: guest.token }) }).catch(() => { }); };
     async function respond(next: 'yes' | 'no') { if (!guest || busy)
         return; setBusy(true); setNotice(''); try {
         const res = await fetch('/api/rsvp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: guest.token, status: next, attendees: next === 'yes' ? count : 0 }) });
@@ -118,7 +117,7 @@ export default function Invitation({ settings: s, photos, guest }: {
     } }
     function move(d: number) { if (images.length > 1)
         setIndex(i => (i + d + images.length) % images.length); }
-    return <><div className="hearts" aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <span key={i} style={{ left: `${(i * 37) % 100}%`, top: `${(i * 23) % 100}%`, animationDelay: `${i % 7}s` }}>♥</span>)}</div>{safe(s.music_url) && <audio ref={audio} src={s.music_url} loop preload="none"/>}{!opened ? <main className="cover"><section className="envelope">{languagePicker}<div className="seal">♡</div><p className="eyebrow">{t('invite')}</p><h2>{name}</h2><h1 className="couple"><FitName>{shortName(s.groom)}</FitName><span>&amp;</span><FitName>{shortName(s.bride)}</FitName></h1><p className="date">{dateText(date, lang)}</p><button className="primary wide" onClick={open}>{t('open')} <span>♡</span></button></section></main> : <main className="invitation">{languagePicker}<header className="hero"><div className={`names ${nameStyles.heroNames}`}>
+    return <><div className="hearts" aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <span key={i} style={{ left: `${(i * 37) % 100}%`, top: `${(i * 23) % 100}%`, animationDelay: `${i % 7}s` }}>♥</span>)}</div>{music.audioElement}{!opened ? <main className="cover"><section className="envelope">{languagePicker}<div className="seal">♡</div><p className="eyebrow">{t('invite')}</p><h2>{name}</h2><h1 className="couple"><FitName>{shortName(s.groom)}</FitName><span>&amp;</span><FitName>{shortName(s.bride)}</FitName></h1><p className="date">{dateText(date, lang)}</p><button className="primary wide" onClick={open}>{t('open')} <span>♡</span></button></section></main> : <main className="invitation">{languagePicker}<header className="hero"><div className={`names ${nameStyles.heroNames}`}>
                 <div>
                     <small>{t('groom')}</small>
                     <h2><FitName>{shortName(s.groom)}</FitName></h2>
@@ -133,11 +132,5 @@ export default function Invitation({ settings: s, photos, guest }: {
         move(delta < 0 ? 1 : -1); }} onTouchCancel={() => { touchStart.current = null; }}>{images.map((photo, i) => { const distance = (i - index + images.length) % images.length; const position = distance === 0 ? 'center' : distance === 1 ? 'right' : distance === images.length - 1 ? 'left' : 'hidden'; return <button key={photo.id} type="button" className={`coverflow-card ${position}`} tabIndex={position === 'center' ? 0 : -1} aria-hidden={position === 'hidden'} onClick={() => { if (position === 'center')
         setZoom(true);
     else
-        setIndex(i); }}><img src={photo.url} alt={photo.caption || t('photo')} draggable={false}/></button>; })}</div><div className="album-controls"><button className="outline" onClick={() => move(-1)} aria-label={t('previous')}>‹</button><span>{index + 1} / {images.length}</span><button className="outline" onClick={() => move(1)} aria-label={t('next')}>›</button>{images.length > 1 && <button type="button" className="outline album-pause" aria-label={lang === 'vi' ? (albumPaused ? 'Phát tự động' : 'Tạm dừng') : lang === 'en' ? (albumPaused ? 'Play slideshow' : 'Pause slideshow') : lang === 'zh-TW' ? (albumPaused ? '播放相簿' : '暫停相簿') : (albumPaused ? '播放相册' : '暂停相册')} onClick={() => setAlbumPaused(v => !v)}>{albumPaused ? '▶' : 'Ⅱ'}</button>}</div></> : <p className="small">{t('albumPending')}</p>}{safe(s.album_url) && <a className="outline link" href={s.album_url} target="_blank" rel="noreferrer">{t('flickr')}</a>}</section><section className="panel"><h3>{t('reception')}</h3><p className="eyebrow">{t('receptionTime')}</p><div className="big-time">{timeText(s.reception_time, lang)}</div><p>{dateText(s.reception_time, lang)}</p>{s.reception_time && <><p className="eyebrow">{t('countdown')}</p><Countdown date={s.reception_time} lang={lang}/><WeddingCalendar settings={s} lang={lang}/></>}</section><section className="panel"><h3>{t('venue')}</h3>{s.map_embed_url.startsWith('https://www.google.com/maps/embed?') && <iframe title={t('map')} src={s.map_embed_url} loading="lazy" referrerPolicy="no-referrer"/>}<p>{s.reception_address || t('venuePending')}</p>{safe(s.map_url) && <a className="primary link" href={s.map_url} target="_blank" rel="noreferrer">{t('directions')} ↗</a>}</section><WeddingExtras settings={s} lang={lang} guest={guest}/><footer><p>{!s.message || s.message === defaults.message ? t('message') : s.message}</p><h2><FitName>{`${shortName(s.groom)} & ${shortName(s.bride)}`}</FitName></h2><span>♡</span></footer>{safe(s.music_url) && <button className="music" aria-label={t(playing ? 'mute' : 'unmute')} onClick={() => { if (!audio.current)
-        return; if (playing) {
-        audio.current.pause();
-        setPlaying(false);
-    }
-    else
-        void audio.current.play().then(() => setPlaying(true)).catch(() => { }); }}>{playing ? '♫' : '♪'}</button>}{zoom && images.length > 0 && <div className="lightbox" role="dialog" aria-modal="true" aria-label={t('photo')}><button className="close" onClick={() => setZoom(false)}>{t('close')} ×</button><img src={images[index].url} alt={images[index].caption || t('photo')}/><div className="buttons"><button className="outline" onClick={() => move(-1)}>‹</button><button className="outline" onClick={() => move(1)}>›</button></div></div>}</main>}</>;
+        setIndex(i); }}><img src={photo.url} alt={photo.caption || t('photo')} draggable={false}/></button>; })}</div><div className="album-controls"><button className="outline" onClick={() => move(-1)} aria-label={t('previous')}>‹</button><span>{index + 1} / {images.length}</span><button className="outline" onClick={() => move(1)} aria-label={t('next')}>›</button>{images.length > 1 && <button type="button" className="outline album-pause" aria-label={lang === 'vi' ? (albumPaused ? 'Phát tự động' : 'Tạm dừng') : lang === 'en' ? (albumPaused ? 'Play slideshow' : 'Pause slideshow') : lang === 'zh-TW' ? (albumPaused ? '播放相簿' : '暫停相簿') : (albumPaused ? '播放相册' : '暂停相册')} onClick={() => setAlbumPaused(v => !v)}>{albumPaused ? '▶' : 'Ⅱ'}</button>}</div></> : <p className="small">{t('albumPending')}</p>}{safe(s.album_url) && <a className="outline link" href={s.album_url} target="_blank" rel="noreferrer">{t('flickr')}</a>}</section><section className="panel"><h3>{t('reception')}</h3><p className="eyebrow">{t('receptionTime')}</p><div className="big-time">{timeText(s.reception_time, lang)}</div><p>{dateText(s.reception_time, lang)}</p>{s.reception_time && <><p className="eyebrow">{t('countdown')}</p><Countdown date={s.reception_time} lang={lang}/><WeddingCalendar settings={s} lang={lang}/></>}</section><section className="panel"><h3>{t('venue')}</h3>{s.map_embed_url.startsWith('https://www.google.com/maps/embed?') && <iframe title={t('map')} src={s.map_embed_url} loading="lazy" referrerPolicy="no-referrer"/>}<p>{s.reception_address || t('venuePending')}</p>{safe(s.map_url) && <a className="primary link" href={s.map_url} target="_blank" rel="noreferrer">{t('directions')} ↗</a>}</section><WeddingExtras settings={s} lang={lang} guest={guest}/><footer><p>{!s.message || s.message === defaults.message ? t('message') : s.message}</p><h2><FitName>{`${shortName(s.groom)} & ${shortName(s.bride)}`}</FitName></h2><span>♡</span></footer>{music.controls}{zoom && images.length > 0 && <div className="lightbox" role="dialog" aria-modal="true" aria-label={t('photo')}><button className="close" onClick={() => setZoom(false)}>{t('close')} ×</button><img src={images[index].url} alt={images[index].caption || t('photo')}/><div className="buttons"><button className="outline" onClick={() => move(-1)}>‹</button><button className="outline" onClick={() => move(1)}>›</button></div></div>}</main>}</>;
 }

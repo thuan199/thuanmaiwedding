@@ -1,3 +1,5 @@
+'use client';
+import { useActionState, useState } from 'react';
 import type { Settings } from '@/lib/types';
 import { saveSettings } from './actions';
 import styles from './settings-form.module.css';
@@ -58,7 +60,7 @@ const sections: Section[] = [
         fields: [
             { key: 'cover_url', label: 'URL ảnh bìa', wide: true, hint: 'Sử dụng URL ảnh trực tiếp.' },
             { key: 'album_url', label: 'Link album Flickr', wide: true },
-            { key: 'music_url', label: 'URL nhạc nền', wide: true },
+            { key: 'music_url', label: 'Danh sách nhạc nền', multiline: true, wide: true, hint: 'Mỗi dòng một URL MP3 HTTPS. Nhạc phát lần lượt từ trên xuống và lặp lại danh sách. Xóa hết để tắt nhạc.' },
         ],
     },
     {
@@ -79,11 +81,18 @@ const sections: Section[] = [
 ];
 
 export default function SettingsForm({ settings }: { settings: Settings }) {
+    const [result, action, pending] = useActionState(saveSettings, { status: 'idle', message: '' });
+    const [values, setValues] = useState(settings);
+    const [dirty, setDirty] = useState(false);
+    function change(key: keyof Settings, value: string) {
+        setValues(previous => ({ ...previous, [key]: value }));
+        setDirty(true);
+    }
     return (
         <section className="admin-panel">
             <h2>Thông tin đám cưới</h2>
             <p className={styles.intro}>Cập nhật từng nhóm thông tin bên dưới. Ngày giờ được nhập theo giờ Việt Nam.</p>
-            <form action={saveSettings} className={`form ${styles.form}`}>
+            <form action={action} onSubmit={() => setDirty(false)} className={`form ${styles.form}`}>
                 {sections.map((section, index) => (
                     <fieldset className={styles.section} key={section.title}>
                         <legend className={styles.legend}>
@@ -96,12 +105,14 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
                                 <label key={key} className={wide ? styles.wide : undefined}>
                                     <span>{label}{key === 'groom' || key === 'bride' ? ' *' : ''}</span>
                                     {multiline ? (
-                                        <textarea name={key} defaultValue={settings[key]} />
+                                        <textarea name={key} value={values[key]} onChange={e => change(key, e.target.value)} readOnly={pending} />
                                     ) : (
                                         <input
                                             name={key}
                                             type={key.endsWith('_time') ? 'datetime-local' : key.endsWith('_url') ? 'url' : 'text'}
-                                            defaultValue={settings[key]}
+                                            value={values[key]}
+                                            onChange={e => change(key, e.target.value)}
+                                            readOnly={pending}
                                             required={key === 'groom' || key === 'bride'}
                                         />
                                     )}
@@ -113,8 +124,14 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
                 ))}
                 <div className={styles.footer}>
                     <span>Thay đổi chỉ được áp dụng sau khi lưu.</span>
-                    <button className="primary" type="submit">Lưu toàn bộ thông tin</button>
+                    <button className="primary" type="submit" disabled={pending}>{pending ? 'Đang lưu...' : 'Lưu toàn bộ thông tin'}</button>
                 </div>
+                {!pending && !dirty && result.status !== 'idle' && (
+                    <div role={result.status === 'error' ? 'alert' : 'status'}
+                        className={`${styles.notice} ${result.status === 'success' ? styles.success : styles.error}`}>
+                        {result.status === 'success' ? '✓ ' : '⚠ '}{result.message}
+                    </div>
+                )}
             </form>
         </section>
     );
