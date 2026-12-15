@@ -279,6 +279,7 @@ export function WeddingExtras({
     [busy, setBusy] = useState(false),
     [gift, setGift] = useState(false),
     [limit, setLimit] = useState(100);
+  const showWeddingGift = false;
   async function load() {
     try {
       const r = await fetch("/api/wishes?side=" + side + "&limit=" + limit, {
@@ -426,20 +427,23 @@ export function WeddingExtras({
           </button>
         )}
       </section>
-      <section className="gift-section">
-        <h3>{w[11]}</h3>
-        <button
-          type="button"
-          className="gift-envelopes"
-          onClick={() => setGift(true)}
-          aria-label={w[11]}
-        >
-          <span>囍</span>
-          <span>囍</span>
-        </button>
-        <p>{w[12]}</p>
-      </section>
-      {gift && (
+      {showWeddingGift && (
+        <section className="gift-section">
+          <h3>{w[11]}</h3>
+          <button
+            type="button"
+            className="gift-envelopes"
+            onClick={() => setGift(true)}
+            aria-label={w[11]}
+          >
+            <span>囍</span>
+            <span>囍</span>
+          </button>
+          <p>{w[12]}</p>
+        </section>
+      )}
+
+      {showWeddingGift && gift && (
         <div
           className="gift-modal"
           role="dialog"
