@@ -1293,3 +1293,8 @@ html[data-wedding-theme] .lightbox .outline {
 html[data-wedding-theme] .lightbox .outline:hover {
   background: rgba(255, 255, 255, 0.15);
 }
+/* FAMILY ADDRESS - DYNAMIC THEME */
+
+.families .family-address {
+    color: var(--muted);
+}
