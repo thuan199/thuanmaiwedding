@@ -1298,3 +1298,16 @@ html[data-wedding-theme] .lightbox .outline:hover {
 .families .family-address {
     color: var(--muted);
 }
+
+/* RECEPTION ADDRESS */
+
+.reception-address {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--pink);
+    line-height: 1.6;
+    text-align: center;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+    margin: 10px 0 28px;
+}
