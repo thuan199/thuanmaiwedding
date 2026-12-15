@@ -1,2 +1,18 @@
-import {login} from '../actions';
-export default async function Login({searchParams}:{searchParams:Promise<{error?:string}>}){const {error}=await searchParams;return <main className="cover"><section className="envelope"><h1>Thuần &amp; Mai</h1><p>Đăng nhập quản trị</p><form action={login} className="form"><label>Email<input type="email" name="email" required autoComplete="email"/></label><label>Mật khẩu<input type="password" name="password" required autoComplete="current-password"/></label>{error&&<p role="alert">Đăng nhập thất bại hoặc không có quyền quản trị.</p>}<button className="primary">Đăng nhập</button></form></section></main>}
+import LoginForm from './login-form';
+
+export default async function Login({
+    searchParams,
+}: {
+    searchParams: Promise<{ error?: string }>;
+}) {
+    const { error } = await searchParams;
+    return (
+        <main className="cover">
+            <section className="envelope">
+                <h1>Thuần &amp; Mai</h1>
+                <p>Đăng nhập quản trị</p>
+                <LoginForm hasError={Boolean(error)} />
+            </section>
+        </main>
+    );
+}
