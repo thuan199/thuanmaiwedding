@@ -12,7 +12,7 @@ export async function GET() {
     return '"' + s.replace(/"/g, '""') + '"';
   };
   const lines = [
-    ["Khách mời", "Phía", "Trạng thái", "Số người", "Mở thiệp", "Phản hồi"],
+    ["Khách mời", "Phía", "Trạng thái", "Số người", "Mở thiệp", "Phản hồi", "Nhóm khách", "Ghi chú", "Trạng thái gửi", "Thời gian gửi"],
     ...(data ?? []).map((g) => [
       g.guest_name,
       (
@@ -31,6 +31,7 @@ export async function GET() {
       g.attendees,
       g.first_opened_at,
       g.responded_at,
+      g.guest_group, g.guest_note, g.sent_at ? "Đã gửi" : "Chưa gửi", g.sent_at,
     ]),
   ];
   return new Response(

@@ -1312,3 +1312,7 @@ html[data-wedding-theme] .lightbox .outline:hover {
     white-space: pre-line;
     margin: 10px 0 28px;
 }
+/* V2.4 guest management */
+.admin .guest-action-row { flex-wrap: wrap; }
+.admin .guest-action-row form { margin: 0; }
+.admin .filters { flex-wrap: wrap; }

@@ -1,6 +1,7 @@
 import { admin } from '@/lib/db';
 import { listGuests } from '@/lib/guest-list';
 import { Workbook } from 'exceljs';
+import { guestGroups } from '@/lib/guest-management';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -19,7 +20,19 @@ export async function GET(request: Request) {
     const book = new Workbook();
     const sheet = book.addWorksheet('Khach moi', { views: [{ state: 'frozen', ySplit: 1 }] });
     if (mode === 'template') {
-      sheet.columns = [{ header: 'Tên khách mời', key: 'name', width: 50 }];
+      sheet.columns = [{ header: 'Tên khách mời', key: 'name', width: 50 }, { header: 'Nhóm khách', key: 'group', width: 25 }, { header: 'Ghi chú', key: 'note', width: 50 }];
+      // Dropdown for the 500 guest rows supported by the importer.
+      for (let row = 2; row <= 501; row++) {
+        sheet.getCell(`B${row}`).dataValidation = {
+          type: 'list',
+          allowBlank: true,
+          formulae: [`"${guestGroups.join(',')}"`],
+          showErrorMessage: true,
+          errorStyle: 'stop',
+          errorTitle: 'Nhóm khách không hợp lệ',
+          error: 'Vui lòng chọn nhóm khách trong danh sách hoặc để trống.',
+        };
+      }
       // Empty template: no example names accidentally imported.
     } else {
       const guests = await listGuests(user.side);
@@ -28,6 +41,10 @@ export async function GET(request: Request) {
         { header: 'Tên khách mời', key: 'name', width: 40 },
         { header: 'Link thiệp', key: 'link', width: 76 },
         ...(mode === 'full' ? [
+          { header: 'Nhóm khách', key: 'group', width: 25 },
+          { header: 'Ghi chú', key: 'note', width: 50 },
+          { header: 'Trạng thái gửi', key: 'sent', width: 20 },
+          { header: 'Thời gian gửi', key: 'sentAt', width: 25 },
           { header: 'Đã mở thiệp', key: 'opened', width: 20 },
           { header: 'Trạng thái tham dự', key: 'status', width: 24 },
           { header: 'Số người tham dự', key: 'attendees', width: 20 },
@@ -38,7 +55,7 @@ export async function GET(request: Request) {
         const link = `${origin}/i/${encodeURIComponent(g.token)}`;
         const row = sheet.addRow({ number: i + 1, name: g.guest_name,
           link: { text: link, hyperlink: link },
-          ...(mode === 'full' ? { opened: g.first_opened_at ? 'Đã mở' : 'Chưa mở',
+          ...(mode === 'full' ? { group: g.guest_group, note: g.guest_note, sent: g.sent_at ? 'Đã gửi' : 'Chưa gửi', sentAt: g.sent_at ? new Date(g.sent_at).toLocaleString('vi-VN', {timeZone:'Asia/Ho_Chi_Minh'}) : '', opened: g.first_opened_at ? 'Đã mở' : 'Chưa mở',
             status: { yes: 'Sẽ tham dự', no: 'Không tham dự', pending: 'Chưa phản hồi' }[g.status], attendees: g.attendees } : {}) });
         row.getCell('link').font = { color: { argb: 'FF0563C1' }, underline: true };
       }

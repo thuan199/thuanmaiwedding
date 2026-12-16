@@ -42,6 +42,9 @@ export type Settings = {
 export type Guest = {
   id: string;
   guest_name: string;
+  guest_group: string;
+  guest_note: string;
+  sent_at: string | null;
   token: string;
   side: Side;
   status: "pending" | "yes" | "no";

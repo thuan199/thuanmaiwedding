@@ -7,6 +7,7 @@ import { revalidatePath } from "next/cache";
 import { randomBytes } from "crypto";
 import { listGuests } from "@/lib/guest-list";
 import { cleanGuestName, classifyGuests, MAX_IMPORT_ROWS } from "@/lib/guest-import";
+import { validGuestDetails } from "@/lib/guest-management";
 const val = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 async function guard() {
   const user = await admin();
@@ -47,16 +48,18 @@ export async function saveGuest(f: FormData) {
     id = val(f, "id");
   if (!guest_name || guest_name.length > 150)
     throw Error("Thông tin khách không hợp lệ");
+  const guest_group = val(f, "guest_group"), guest_note = val(f, "guest_note");
+  if (!validGuestDetails(guest_group, guest_note)) throw Error("Nhóm hoặc ghi chú không hợp lệ");
   const q = id
     ? c
         .from("wedding_guests")
-        .update({ guest_name })
+        .update({ guest_name, guest_group, guest_note })
         .eq("id", id)
         .eq("side", side)
     : c
         .from("wedding_guests")
         .insert({
-          guest_name,
+          guest_name, guest_group, guest_note,
           side,
           token: randomBytes(12).toString("base64url"),
         });
@@ -72,15 +75,15 @@ export async function importGuests(names: unknown, allowDuplicates: unknown): Pr
   const user = await admin();
   if (!user) return fail("Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.");
   if (!Array.isArray(names) || !names.length || names.length > MAX_IMPORT_ROWS ||
-      names.some(n => typeof n !== "string" || n.length > 1000) ||
+      names.some(n => !n || typeof n !== "object" || typeof n.name !== "string" || n.name.length > 1000 || typeof n.group !== "string" || typeof n.note !== "string" || !validGuestDetails(n.group, n.note)) ||
       typeof allowDuplicates !== "boolean") return fail("Danh sách không hợp lệ.");
   try {
     const existing = await listGuests(user.side);
-    const checked = classifyGuests(names.map(cleanGuestName), existing.map(g => g.guest_name));
+    const checked = classifyGuests(names.map(n => cleanGuestName(n.name)), existing.map(g => g.guest_name));
     if (checked.some(g => !g.valid)) return fail("Có tên khách không hợp lệ (tối đa 150 ký tự).");
-    const rows = checked.filter(g => allowDuplicates || !g.duplicate).map(g => ({
-      guest_name: g.name, side: user.side, token: randomBytes(12).toString("base64url"),
-    }));
+    const rows = checked.flatMap((g, i) => allowDuplicates || !g.duplicate ? [{
+      guest_name: g.name, guest_group: names[i].group, guest_note: names[i].note, side: user.side, token: randomBytes(12).toString("base64url"),
+    }] : []);
     const skipped = checked.length - rows.length;
     if (rows.length) {
       // One insert statement: no partially imported batches on a database error.
@@ -96,6 +99,14 @@ export async function importGuests(names: unknown, allowDuplicates: unknown): Pr
   }
 }
 
+export async function markGuestSent(f: FormData) {
+  const { c, side } = await guard();
+  const sent = val(f, "sent");
+  if (sent !== "yes" && sent !== "no") throw Error("Trạng thái không hợp lệ");
+  const { error } = await c.from("wedding_guests").update({ sent_at: sent === "yes" ? new Date().toISOString() : null }).eq("id", val(f, "id")).eq("side", side);
+  if (error) throw Error("Không thể cập nhật trạng thái gửi");
+  revalidatePath("/admin");
+}
 export async function deleteGuest(f: FormData) {
   const { c, side } = await guard();
   const { data, error } = await c
