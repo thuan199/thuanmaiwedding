@@ -15,7 +15,7 @@ type SaveResult = {
 };
 
 type Field = {
-  key: keyof Settings;
+  key: Exclude<keyof Settings, "music_titles" | "music_url">;
   label: string;
   multiline?: boolean;
   wide?: boolean;
@@ -123,8 +123,8 @@ const sections: Section[] = [
     ],
   },
   {
-    title: "Ảnh cưới và nhạc nền",
-    description: "Ảnh bìa, album Flickr và nhạc phát khi mở thiệp.",
+    title: "Ảnh cưới",
+    description: "Ảnh bìa và album Flickr.",
     fields: [
       {
         key: "cover_url",
@@ -136,13 +136,6 @@ const sections: Section[] = [
         key: "album_url",
         label: "Link album Flickr",
         wide: true,
-      },
-      {
-        key: "music_url",
-        label: "Danh sách nhạc nền",
-        multiline: true,
-        wide: true,
-        hint: "Mỗi dòng một đường dẫn MP3. Hỗ trợ /music/tenbaihat.mp3 hoặc URL HTTPS. Nhạc phát lần lượt và tự động lặp lại danh sách. Xóa hết để tắt nhạc.",
       },
     ],
   },
@@ -210,7 +203,7 @@ export default function SettingsForm({
   // HANDLE INPUT CHANGE
   // ====================================================
 
-  function change(key: keyof Settings, value: string) {
+  function change(key: Exclude<keyof Settings, "music_titles" | "music_url">, value: string) {
     setValues((previous) => ({
       ...previous,
       [key]: value,
@@ -282,12 +275,6 @@ export default function SettingsForm({
                         value={values[key]}
                         onChange={(e) => change(key, e.target.value)}
                         readOnly={pending}
-                        rows={key === "music_url" ? 6 : undefined}
-                        placeholder={
-                          key === "music_url"
-                            ? "/music/sugar.mp3\n/music/youarethereason.mp3"
-                            : undefined
-                        }
                       />
                     ) : (
                       <input

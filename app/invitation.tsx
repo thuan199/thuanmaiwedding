@@ -296,7 +296,7 @@ export default function Invitation({
   const touchStart = useRef<number | null>(null);
   const [albumPaused, setAlbumPaused] = useState(false);
   const [zoom, setZoom] = useState(false);
-  const music = useWeddingMusic(s.music_url, lang);
+  const music = useWeddingMusic(s.music_url, lang, s.music_titles);
   const couple =
     side === "bride"
       ? ([

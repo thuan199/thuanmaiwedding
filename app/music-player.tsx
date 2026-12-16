@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import { parsePlaylist, validMusicUrl } from "@/lib/music-playlist";
+import { parsePlaylist, validMusicUrl, trackName } from "@/lib/music-playlist";
 import type { Language } from "@/lib/invitation-i18n";
 import styles from "./music-player.module.css";
 
@@ -39,34 +39,6 @@ const labels = {
   ],
 };
 
-const songNames: Record<string, string> = {
-  sugar: "Sugar",
-  youarethereason: "You Are the Reason",
-  riverflowsinyou: "River Flows In You",
-  cantakemyeyesoffyou: "Can't Take My Eyes Off You",
-  imyours: "I'm Yours",
-  walkwithme: "Walk With Me",
-};
-function trackName(url: string): string {
-  let pathname = url;
-
-  try {
-    // Ho tro ca URL tuyet doi va duong dan tuong doi.
-    pathname = new URL(url, "https://localhost").pathname;
-  } catch {
-    pathname = url.split(/[?#]/)[0];
-  }
-
-  const file = pathname.split("/").pop() || "";
-
-  let name = file.replace(/\.[^.]+$/, "");
-
-  try {
-    name = decodeURIComponent(name);
-  } catch {}
-
-  return songNames[name.toLowerCase()] || name.replace(/[_-]+/g, " ");
-}
 const listLabels = {
   vi: "Danh sách bài hát",
   en: "Playlist",
@@ -74,7 +46,7 @@ const listLabels = {
   "zh-CN": "播放列表",
 };
 
-export function useWeddingMusic(value: string, lang: Language) {
+export function useWeddingMusic(value: string, lang: Language, titles?: Record<string, string>) {
   const tracks = parsePlaylist(value).filter(validMusicUrl);
   const audio = useRef<HTMLAudioElement>(null);
   const current = useRef(0);
@@ -153,7 +125,7 @@ export function useWeddingMusic(value: string, lang: Language) {
               </button>
             </div>
             <div className={styles.nowPlaying}>
-              {trackName(tracks[index] || tracks[0])}
+              {trackName(tracks[index] || tracks[0], titles)}
             </div>
             <div className={styles.buttons}>
               <button
@@ -191,7 +163,7 @@ export function useWeddingMusic(value: string, lang: Language) {
                   onClick={() => playTrack(i, i !== current.current)}
                 >
                   <span>{String(i + 1).padStart(2, "0")}</span>
-                  <span>{trackName(url)}</span>
+                  <span>{trackName(url, titles)}</span>
                   <span aria-hidden="true">
                     {i === index && playing ? "♫" : "▶"}
                   </span>

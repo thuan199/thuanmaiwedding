@@ -1,7 +1,6 @@
 "use server";
 import { auth, admin, db } from "@/lib/db";
 import { defaults, isEventKey } from "@/lib/types";
-import { parsePlaylist, validMusicUrl } from "@/lib/music-playlist";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { randomBytes } from "crypto";
@@ -129,6 +128,8 @@ export async function saveSettings(
     return { status: "error", message: "Phạm vi lưu không hợp lệ." };
   const data: Record<string, string> = {};
   for (const key of Object.keys(defaults)) {
+    // Playlist có trang quản lý riêng; không ghi đè khi lưu thông tin chung.
+    if (key === "music_url") continue;
     if (isEventKey(key) !== (scope === "event")) continue;
     if (!f.has(key))
       return {
@@ -136,17 +137,6 @@ export async function saveSettings(
         message: "Thiếu thông tin cấu hình. Vui lòng tải lại trang.",
       };
     const v = val(f, key);
-    if (key === "music_url") {
-      const tracks = parsePlaylist(v);
-      if (tracks.length > 30 || tracks.some((url) => !validMusicUrl(url)))
-        return {
-          status: "error",
-          message:
-            "Nhập tối đa 30 đường dẫn nhạc /music/...mp3 hoặc HTTPS, mỗi dòng một đường dẫn.",
-        };
-      data[key] = tracks.join("\n");
-      continue;
-    }
     if (key.endsWith("_url") && v && !/^https:\/\//i.test(v))
       return { status: "error", message: "URL phải bắt đầu bằng https://." };
     if (

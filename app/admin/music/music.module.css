@@ -1,0 +1,67 @@
+.heading, .upload, .retry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.heading h2 { margin: 0; }
+.heading p, .upload p { margin: 6px 0 0; }
+.count {
+  color: var(--deep, #405b32);
+  font-size: 13px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.upload {
+  padding: 18px;
+  margin: 18px 0;
+  border: 1px dashed var(--theme-control-border, #9fba73);
+  border-radius: 16px;
+  background: var(--theme-countdown, #edf4df);
+}
+.upload > div { flex: 1 1 200px; }
+.upload button { flex-shrink: 0; white-space: nowrap; }
+.list { list-style: none; padding: 0; margin: 16px 0; }
+.track {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--theme-countdown-border, #d3e1b8);
+}
+.position {
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: #667;
+}
+.info { min-width: 0; display: grid; gap: 8px; }
+.title { overflow-wrap: anywhere; font-size: 15px; }
+.actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.actions button { padding: 7px 10px; min-height: 36px; font-size: 13px; white-space: nowrap; }
+.actions button:disabled, .upload button:disabled { opacity: .45; cursor: not-allowed; }
+.delete { color: #a1273c !important; }
+.edit { display: grid; gap: 8px; }
+.edit input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--theme-control-border, #9fba73);
+  padding: 9px 11px;
+  border-radius: 9px;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+}
+.audio { width: 100%; max-width: 360px; height: 40px; }
+.notice { padding: 12px 15px; border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.success { background: #eaf6e7; color: #255f30; }
+.error { background: #fdf0ed; color: #974136; }
+.progress { display: flex; align-items: center; gap: 10px; font-size: 13px; overflow-wrap: anywhere; }
+.progress progress { width: 80px; flex-shrink: 0; accent-color: var(--deep, #405b32); }
+.retry { padding: 10px 0; border-bottom: 1px solid #ddd; }
+.empty { text-align: center; padding: 24px 0; color: #667; }
+@media (max-width: 650px) {
+  .track { grid-template-columns: 24px minmax(0, 1fr); gap: 8px; }
+  .track > .actions { grid-column: 2; }
+}

@@ -33,6 +33,7 @@ export type Settings = {
   cover_url: string;
   album_url: string;
   music_url: string;
+  music_titles?: Record<string, string>;
   message: string;
   groom_qr_url: string;
   bride_qr_url: string;
