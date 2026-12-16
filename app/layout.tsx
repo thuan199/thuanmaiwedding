@@ -1,11 +1,21 @@
 import type { Metadata } from "next";
 import "./globals.css";
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://thuanmaiwedding.vercel.app"),
+
   title: "Thuần & Mai | Thiệp cưới",
+
   description: "Trân trọng kính mời bạn đến chung vui cùng Thuần và Mai.",
-  robots: { index: false, follow: false },
+
+  robots: {
+    index: false,
+    follow: false,
+  },
+
   referrer: "no-referrer",
 };
+
 export default function RootLayout({
   children,
 }: {
