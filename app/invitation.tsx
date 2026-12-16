@@ -1,6 +1,7 @@
 "use client";
 import FitName from "./fit-name";
 import { useWeddingMusic } from "./music-player";
+import { previewUrl, photoSrcSet } from "@/lib/photo-media";
 import nameStyles from "./fit-name.module.css";
 import { WeddingCalendar, WeddingExtras } from "./wedding-extras";
 import { lunarDate } from "@/lib/lunar";
@@ -295,6 +296,9 @@ export default function Invitation({
   const [index, setIndex] = useState(0);
   const touchStart = useRef<number | null>(null);
   const [albumPaused, setAlbumPaused] = useState(false);
+  const albumRef = useRef<HTMLElement>(null);
+  const [albumNear, setAlbumNear] = useState(false);
+  const [albumVisible, setAlbumVisible] = useState(false);
   const [zoom, setZoom] = useState(false);
   const music = useWeddingMusic(s.music_url, lang, s.music_titles);
   const couple =
@@ -335,9 +339,23 @@ export default function Invitation({
   const name = guest?.guest_name ?? t("guest");
   const date = s.reception_time || s.ceremony_time;
   const images = photos.filter((p) => safe(p.url));
+  const coverPhoto = photos.find(p => p.url === s.cover_url);
+  // Defer album requests and autoplay until the guest scrolls near the album.
+  useEffect(() => {
+    if (!opened || !albumRef.current) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setAlbumNear(true); setAlbumVisible(true); return;
+    }
+    const element = albumRef.current;
+    const near = new IntersectionObserver(([entry]) => setAlbumNear(entry.isIntersecting), {rootMargin:"250px"});
+    const visible = new IntersectionObserver(([entry]) => setAlbumVisible(entry.isIntersecting), {threshold:0.1});
+    near.observe(element); visible.observe(element);
+    return () => { near.disconnect(); visible.disconnect(); };
+  }, [opened]);
   useEffect(() => {
     if (
       !opened ||
+      !albumVisible ||
       zoom ||
       albumPaused ||
       images.length < 2 ||
@@ -359,7 +377,7 @@ export default function Invitation({
       window.clearTimeout(timer);
       document.removeEventListener("visibilitychange", resume);
     };
-  }, [opened, zoom, albumPaused, images.length, index]);
+  }, [opened, albumVisible, zoom, albumPaused, images.length, index]);
   const open = () => {
     music.start();
     setOpened(true);
@@ -453,7 +471,9 @@ export default function Invitation({
               </div>
             </div>
             {safe(s.cover_url) ? (
-              <img className="portrait" src={s.cover_url} alt={t("portrait")} />
+              <img className="portrait" src={coverPhoto ? previewUrl(coverPhoto) : s.cover_url}
+                srcSet={coverPhoto ? photoSrcSet(coverPhoto) : undefined} sizes="(max-width: 460px) 85vw, 370px"
+                decoding="async" fetchPriority="high" alt={t("portrait")} />
             ) : (
               <div className="portrait placeholder">
                 <span>♡</span>
@@ -550,7 +570,7 @@ export default function Invitation({
             </p>
             <CeremonyDate value={s.ceremony_time} lang={lang} />
           </section>
-          <section className="album">
+          <section className="album" ref={albumRef}>
             <h3>{t("album")}</h3>
             {images.length ? (
               <>
@@ -593,11 +613,14 @@ export default function Invitation({
                           else setIndex(i);
                         }}
                       >
-                        <img
-                          src={photo.url}
-                          alt={photo.caption || t("photo")}
-                          draggable={false}
-                        />
+                        {albumNear && position !== "hidden" && (
+                          <img
+                            src={previewUrl(photo)}
+                            alt={photo.caption || t("photo")}
+                            draggable={false}
+                            decoding="async"
+                          />
+                        )}
                       </button>
                     );
                   })}
@@ -745,6 +768,7 @@ export default function Invitation({
               </button>
               <img
                 src={images[index].url}
+                decoding="async"
                 alt={images[index].caption || t("photo")}
               />
               <div className="buttons">

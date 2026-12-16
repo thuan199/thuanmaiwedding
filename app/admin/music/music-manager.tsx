@@ -68,7 +68,7 @@ export default function MusicManager({ initial }: { initial: MusicSnapshot }) {
           const { error } = await client.storage.from(MUSIC_BUCKET)
             .uploadToSignedUrl(ticket.path, ticket.token,
               new File([file], file.name, { type: "audio/mpeg" }),
-              { contentType: "audio/mpeg", cacheControl: "3600" });
+              { contentType: "audio/mpeg", cacheControl: "86400" });
           if (error) {
             failures.push(`${file.name}: tải lên thất bại. Hãy chọn lại file.`);
             continue;
@@ -139,7 +139,7 @@ export default function MusicManager({ initial }: { initial: MusicSnapshot }) {
       <div className={styles.upload}>
         <div>
           <strong>Thêm nhạc từ thiết bị</strong>
-          <p className="small">Chọn một hoặc nhiều file MP3, tối đa 15 MB/file. File được thêm vào cuối danh sách.</p>
+          <p className="small">Chọn một hoặc nhiều file MP3, tối đa 15 MB/file. Khuyến nghị MP3 128–160 kbps để phát nhanh. File được thêm vào cuối danh sách.</p>
         </div>
         <input ref={input} type="file" accept=".mp3,audio/mpeg" multiple hidden
           onChange={e => {

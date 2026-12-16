@@ -183,39 +183,6 @@ export async function saveSettings(
     message: "Đã lưu thông tin đám cưới thành công!",
   };
 }
-export async function addPhoto(f: FormData) {
-  const { c } = await guard();
-  const url = val(f, "url"),
-    caption = val(f, "caption"),
-    position = Number(val(f, "position") || 0);
-  if (!/^https:\/\//i.test(url) || !Number.isSafeInteger(position))
-    throw Error("Thông tin ảnh không hợp lệ");
-  const { error } = await c
-    .from("wedding_photos")
-    .insert({ url, caption, position });
-  if (error) throw Error("Không thể thêm ảnh");
-  refresh();
-}
-export async function editPhoto(f: FormData) {
-  const { c } = await guard();
-  const position = Number(val(f, "position"));
-  if (!Number.isSafeInteger(position)) throw Error("Thứ tự không hợp lệ");
-  const { error } = await c
-    .from("wedding_photos")
-    .update({ position, caption: val(f, "caption") })
-    .eq("id", val(f, "id"));
-  if (error) throw Error("Không thể cập nhật ảnh");
-  refresh();
-}
-export async function deletePhoto(f: FormData) {
-  const { c } = await guard();
-  const { error } = await c
-    .from("wedding_photos")
-    .delete()
-    .eq("id", val(f, "id"));
-  if (error) throw Error("Không thể xóa ảnh");
-  refresh();
-}
 export async function deleteWish(f: FormData) {
   const { c, side } = await guard();
   const { data, error } = await c

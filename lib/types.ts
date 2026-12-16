@@ -59,6 +59,10 @@ export type Photo = {
   url: string;
   caption: string;
   position: number;
+  thumbnail_url?: string | null;
+  width?: number | null;
+  height?: number | null;
+  has_original?: boolean;
 };
 export const defaults: Settings = {
   groom: "Thuần",

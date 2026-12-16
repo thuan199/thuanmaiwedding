@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { cookies } from "next/headers";
-import { defaults, eventKeys, type Side, type Settings } from "./types";
+import { defaults, eventKeys, type Side, type Settings, type Photo } from "./types";
 export function db() {
   return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -66,6 +66,10 @@ export async function wedding(side: Side = "groom") {
   const event = e.data;
   return {
     settings: { ...defaults, ...s.data, ...Object.fromEntries(eventKeys.map(key => [key, event[key]])) } as Settings,
-    photos: p.data ?? [],
+    photos: (p.data ?? []).map((row): Photo => ({
+      id: row.id, url: row.url, caption: row.caption, position: row.position,
+      thumbnail_url: row.thumbnail_url ?? null, width: row.width ?? null, height: row.height ?? null,
+      has_original: !!row.original_path,
+    })),
   };
 }

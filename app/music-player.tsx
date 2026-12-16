@@ -86,7 +86,6 @@ export function useWeddingMusic(value: string, lang: Language, titles?: Record<s
       <audio
         ref={audio}
         preload="none"
-        src={tracks[0]}
         onPlaying={() => {
           setPlaying(true);
           setFailed(false);

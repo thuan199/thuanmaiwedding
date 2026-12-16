@@ -10,7 +10,7 @@ function shortName(name: string): string {
 }
 
 export async function getWeddingMetadata(side: Side): Promise<Metadata> {
-  const { settings } = await getWedding(side);
+  const { settings, photos } = await getWedding(side);
 
   const groom = shortName(settings.groom);
   const bride = shortName(settings.bride);
@@ -48,7 +48,8 @@ export async function getWeddingMetadata(side: Side): Promise<Metadata> {
     .filter(Boolean)
     .join(" | ");
 
-  const image = settings.cover_url?.trim();
+  const cover = photos.find(p => p.url === settings.cover_url);
+  const image = (cover?.thumbnail_url || settings.cover_url)?.trim();
 
   const images =
     image && /^https:\/\//i.test(image)
