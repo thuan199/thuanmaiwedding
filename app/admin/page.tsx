@@ -1,12 +1,13 @@
 import { admin, db, wedding } from '@/lib/db';
 import { redirect } from 'next/navigation';
-import { saveGuest, markGuestSent, deleteGuest, deleteWish, logout } from './actions';
+import { saveGuest, markGuestSent, deleteGuest, deleteWish } from './actions';
 import Copy from './copy';
 import Confirm from './confirm';
 import GuestImport from './guest-import';
 import { listGuests } from '@/lib/guest-list';
 import SettingsForm from './settings-form';
 import PhotoManager from './photos/photo-manager';
+import AdminNavigation from "./admin-navigation";
 export const dynamic = 'force-dynamic';
 import { guestGroups } from "@/lib/guest-management";
 import CopyInvitation from "./copy-invitation";
@@ -28,9 +29,9 @@ export default async function Admin({ searchParams }: {
     const guests = await listGuests(side);
     const { settings, photos } = await wedding(side);
     const selected = guests.filter(g => g.guest_name.toLocaleLowerCase('vi').includes((params.q || '').toLocaleLowerCase('vi')) && (!params.status || g.status === params.status) && (!params.group || (params.group === "none" ? !g.guest_group : g.guest_group === params.group)) && (!params.sent || (params.sent === "yes" ? !!g.sent_at : !g.sent_at)));
-    const tab = params.tab || 'guests';
+    const tab = params.tab === 'settings' || params.tab === 'common' || params.tab === 'photos' || params.tab === 'wishes' ? params.tab : 'guests';
     const wishes = tab === 'wishes' ? await db().from('wedding_wishes').select('id,display_name,message,created_at').eq('side', side).order('created_at', { ascending: false }) : null;
-    return <main className="admin"><header className="admin-header"><div><p className="eyebrow">Quản trị · {sides[side]}</p><p className="small">{user.email}</p><h1>Thuần &amp; Mai</h1></div><form action={logout}><button className="outline">Đăng xuất</button></form></header><nav className="admin-nav"><a href="/admin?tab=guests" className={tab === 'guests' ? 'active' : ''}>Khách mời</a><a href="/admin?tab=settings" className={tab === 'settings' ? 'active' : ''}>Thiệp {sides[side].toLowerCase()}</a><a href="/admin?tab=common" className={tab === 'common' ? 'active' : ''}>Thông tin chung</a><a href="/admin?tab=photos" className={tab === 'photos' ? 'active' : ''}>Album ảnh</a><a href="/admin/music">Nhạc nền</a><a href="/admin/slideshow">Trình chiếu ảnh cưới</a><a href="/admin?tab=wishes" className={tab === 'wishes' ? 'active' : ''}>Sổ lưu bút</a><a href={'/' + side} target="_blank" rel="noreferrer">Xem thiệp {sides[side].toLowerCase()} ↗</a></nav>{tab === 'wishes' ? <section className="admin-panel"><h2>Sổ lưu bút</h2>{wishes?.error ? <p>Không thể tải lời chúc. Kiểm tra migration SQL.</p> : ((wishes?.data ?? []) as {
+    return <main className="admin"><AdminNavigation side={side} email={user.email} active={tab}/>{tab === 'wishes' ? <section className="admin-panel"><h2>Sổ lưu bút</h2>{wishes?.error ? <p>Không thể tải lời chúc. Kiểm tra migration SQL.</p> : ((wishes?.data ?? []) as {
                 id: string;
                 display_name: string;
                 message: string;
