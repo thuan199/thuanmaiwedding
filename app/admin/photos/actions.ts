@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { admin, db } from "@/lib/db";
 import {
   PHOTO_BUCKET, ORIGINAL_BUCKET, MAX_ORIGINAL_BYTES, MAX_DISPLAY_BYTES,
-  MAX_PHOTOS, photoFolder, photoUuid, extension,
+  MAX_PHOTOS, photoFolder, photoUuid, extension, isPhotoDisplayFormat, photoVariantName, displayImageTypes,
   type PhotoOperation, type PhotoUploadTicket,
 } from "@/lib/photo-media";
 
@@ -40,12 +40,12 @@ function safeHttps(url: unknown): url is string {
   catch { return false; }
 }
 
-export async function preparePhotoUpload(name: unknown, bytes: unknown, keepOriginal: unknown):
+export async function preparePhotoUpload(name: unknown, bytes: unknown, keepOriginal: unknown, format: unknown = "webp"):
  Promise<{ok:true; ticket:PhotoUploadTicket}|{ok:false;message:string}> {
   const user = await admin();
   if (!user) return {ok:false,message:"Vui lòng đăng nhập lại."};
   if (!validName(name) || typeof bytes !== "number" || !Number.isInteger(bytes) ||
-      bytes < 1 || bytes > MAX_ORIGINAL_BYTES || typeof keepOriginal !== "boolean")
+      bytes < 1 || bytes > MAX_ORIGINAL_BYTES || typeof keepOriginal !== "boolean" || !isPhotoDisplayFormat(format))
     return {ok:false,message:"Chỉ nhận JPG, PNG, WebP tối đa 30 MB."};
   try {
     const client=db();
@@ -54,8 +54,8 @@ export async function preparePhotoUpload(name: unknown, bytes: unknown, keepOrig
     if(count>=MAX_PHOTOS) return {ok:false,message:"Album đã đạt giới hạn 300 ảnh."};
     const id=randomUUID(), folder=photoFolder(user.id,id);
     const files: {bucket:string;path:string;kind:"preview"|"display"|"original"}[]=[
-      {bucket:PHOTO_BUCKET,path:folder+"/preview.webp",kind:"preview"},
-      {bucket:PHOTO_BUCKET,path:folder+"/display.webp",kind:"display"},
+      {bucket:PHOTO_BUCKET,path:folder+"/"+photoVariantName("preview",format),kind:"preview"},
+      {bucket:PHOTO_BUCKET,path:folder+"/"+photoVariantName("display",format),kind:"display"},
     ];
     if(keepOriginal) files.push({bucket:ORIGINAL_BUCKET,path:folder+"/original."+extension(name),kind:"original"});
     const items=await Promise.all(files.map(async f=>{
@@ -67,10 +67,10 @@ export async function preparePhotoUpload(name: unknown, bytes: unknown, keepOrig
   } catch {return {ok:false,message:"Không thể tạo phiên upload. Kiểm tra SQL V2.8 và Storage."};}
 }
 
-export async function finishPhotoUpload(id: unknown, name: unknown, width: unknown, height: unknown, keepOriginal: unknown): Promise<PhotoOperation> {
+export async function finishPhotoUpload(id: unknown, name: unknown, width: unknown, height: unknown, keepOriginal: unknown, format: unknown = "webp"): Promise<PhotoOperation> {
   const user=await admin();
   if(!user) return fail("Vui lòng đăng nhập lại.");
-  if(!validId(id)||!validName(name)||typeof keepOriginal!=="boolean"||
+  if(!validId(id)||!validName(name)||typeof keepOriginal!=="boolean"||!isPhotoDisplayFormat(format)||
     typeof width!=="number"||typeof height!=="number"||!Number.isInteger(width)||!Number.isInteger(height)||
     width<1||height<1||width>30000||height>30000) return fail("Thông tin ảnh không hợp lệ.");
   const folder=photoFolder(user.id,id);
@@ -83,18 +83,23 @@ export async function finishPhotoUpload(id: unknown, name: unknown, width: unkno
     if(existing) return existing.storage_folder===folder?good("Ảnh đã được thêm."):fail("ID ảnh không hợp lệ.");
     const {data,error}=await bucket.list(folder,{limit:10});
     const goodObject=(file:string)=>{
-      const size=Number(data?.find(x=>x.name===file)?.metadata?.size);
-      return Number.isFinite(size)&&size>0&&size<=MAX_DISPLAY_BYTES;
+      const object=data?.find(x=>x.name===file);
+      const size=Number(object?.metadata?.size);
+      const mime=object?.metadata?.mimetype;
+      return Number.isFinite(size)&&size>0&&size<=MAX_DISPLAY_BYTES&&
+        (!mime||mime===displayImageTypes[format]);
     };
-    if(error||!goodObject("preview.webp")||!goodObject("display.webp")) return fail("Chưa tải đủ hai bản ảnh WebP.");
+    const previewName=photoVariantName("preview",format);
+    const displayName=photoVariantName("display",format);
+    if(error||!goodObject(previewName)||!goodObject(displayName)) return fail("Chưa tải đủ hai bản ảnh tối ưu.");
     if(originalPath){
       const {data:original,error:err}=await client.storage.from(ORIGINAL_BUCKET).list(folder,{limit:10});
       const size=Number(original?.find(x=>x.name===originalPath.split("/").pop())?.metadata?.size);
       if(err||!Number.isFinite(size)||size<1||size>MAX_ORIGINAL_BYTES)return fail("Chưa tìm thấy ảnh gốc.");
     }
     const {error:saveError}=await client.rpc("wedding_append_photo_v28",{
-      p_id:id,p_url:bucket.getPublicUrl(folder+"/display.webp").data.publicUrl,
-      p_thumbnail:bucket.getPublicUrl(folder+"/preview.webp").data.publicUrl,
+      p_id:id,p_url:bucket.getPublicUrl(folder+"/"+displayName).data.publicUrl,
+      p_thumbnail:bucket.getPublicUrl(folder+"/"+previewName).data.publicUrl,
       p_width:width,p_height:height,p_folder:folder,p_original:originalPath,p_name:keepOriginal?name:null,
     });
     if(saveError) return fail("Không thể ghi vào album. Kiểm tra dung lượng và SQL V2.8.");
@@ -105,7 +110,10 @@ export async function finishPhotoUpload(id: unknown, name: unknown, width: unkno
 // Only delete paths generated by this feature; never remove external/Flickr files.
 async function removeObjects(folder:string, original:string|null) {
   const client=db();
-  const requests=[client.storage.from(PHOTO_BUCKET).remove([folder+"/preview.webp",folder+"/display.webp"])];
+  // Old uploads use WebP, new uploads may use JPEG. Clean up both possible pairs.
+  const variants=(["webp","jpg"] as const).flatMap(format=>
+    (["preview","display"] as const).map(kind=>folder+"/"+photoVariantName(kind,format)));
+  const requests=[client.storage.from(PHOTO_BUCKET).remove(variants)];
   if(original && original.startsWith(folder+"/original.") && extension(original))
     requests.push(client.storage.from(ORIGINAL_BUCKET).remove([original]));
   const results=await Promise.allSettled(requests);

@@ -11,6 +11,15 @@ export const MAX_PHOTOS = 300;
 
 export const imageTypes = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" } as const;
 export type ImageExtension = keyof typeof imageTypes;
+// Both public variants of an upload use the same real image format.
+export type PhotoDisplayFormat = "webp" | "jpg";
+export const displayImageTypes = { webp: "image/webp", jpg: "image/jpeg" } as const;
+export function isPhotoDisplayFormat(value: unknown): value is PhotoDisplayFormat {
+  return value === "webp" || value === "jpg";
+}
+export function photoVariantName(kind: "preview" | "display", format: PhotoDisplayFormat) {
+  return kind + "." + format;
+}
 export const photoUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 export const photoFolder = (userId: string, id: string) => `photos/${userId}/${id}`;
 

@@ -4,12 +4,12 @@ import { createClient } from "@supabase/supabase-js";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Photo } from "@/lib/types";
-import { MAX_ORIGINAL_BYTES, MAX_PHOTOS, extension, imageTypes, previewUrl, type PhotoOperation } from "@/lib/photo-media";
+import { MAX_ORIGINAL_BYTES, MAX_PHOTOS, extension, imageTypes, previewUrl, type PhotoOperation, type PhotoDisplayFormat } from "@/lib/photo-media";
 import { preparePhotoUpload, finishPhotoUpload, discardPhotoUpload, photoChange, addExternalPhoto } from "./actions";
 import { prepareImage } from "./prepare-image";
 import styles from "./photo-manager.module.css";
 
-type Pending = { id: string; name: string; width: number; height: number; keep: boolean; complete: boolean };
+type Pending = { id: string; name: string; width: number; height: number; keep: boolean; format: PhotoDisplayFormat; complete: boolean };
 
 function PhotoCard({photo,coverUrl,busy,onChange}:{photo:Photo;coverUrl:string;busy:boolean;onChange:(operation:"edit"|"cover"|"delete",photo:Photo,caption?:string,position?:number)=>void}) {
   const isCover = photo.url===coverUrl || photo.thumbnail_url===coverUrl;
@@ -68,10 +68,10 @@ export default function PhotoManager({photos,coverUrl}:{photos:Photo[];coverUrl:
         try{
           setProgress(`Đang tối ưu ảnh ${i+1}/${files.length}: ${file.name}`);
           const variants=await prepareImage(file);
-          const ticket=await preparePhotoUpload(file.name,file.size,keep);
+          const ticket=await preparePhotoUpload(file.name,file.size,keep,variants.format);
           if(!ticket.ok){failures.push(file.name+": "+ticket.message);continue;}
           const id=ticket.ticket.id;
-          waiting={id,name:file.name,width:variants.width,height:variants.height,keep,complete:false};
+          waiting={id,name:file.name,width:variants.width,height:variants.height,keep,format:variants.format,complete:false};
           setPending(p=>[...p,waiting!]);
           setProgress(`Đang tải ảnh ${i+1}/${files.length}: ${file.name}`);
           const results=await Promise.allSettled(ticket.ticket.items.map(item=>{
@@ -83,11 +83,11 @@ export default function PhotoManager({photos,coverUrl}:{photos:Photo[];coverUrl:
           if(results.some(r=>r.status!=="fulfilled"||r.value.error)){
             const discard=await discardPhotoUpload(id,file.name);
             if(discard.ok)clear(id);
-            failures.push(file.name+": upload không thành công. "+(discard.ok?"Hãy chọn lại ảnh.":discard.message));
+            failures.push(file.name+": upload không thành công. "+(variants.format==="jpg"?"Kiểm tra đã chạy SQL V2.9 cho bucket ảnh. ":"")+(discard.ok?"Hãy chọn lại ảnh.":discard.message));
             continue;
           }
           setPending(p=>p.map(x=>x.id===id?{...x,complete:true}:x));
-          const result=await finishPhotoUpload(id,file.name,variants.width,variants.height,keep);
+          const result=await finishPhotoUpload(id,file.name,variants.width,variants.height,keep,variants.format);
           if(result.ok){done++;clear(id);}else failures.push(file.name+": "+result.message);
         }catch(e){failures.push(file.name+": "+(e instanceof Error?e.message:"Lỗi kết nối."));}
       }
@@ -100,7 +100,7 @@ export default function PhotoManager({photos,coverUrl}:{photos:Photo[];coverUrl:
   async function recover(file:Pending,discard:boolean){
     if(!begin())return;
     try{
-      const result=discard?await discardPhotoUpload(file.id,file.name):await finishPhotoUpload(file.id,file.name,file.width,file.height,file.keep);
+      const result=discard?await discardPhotoUpload(file.id,file.name):await finishPhotoUpload(file.id,file.name,file.width,file.height,file.keep,file.format);
       setNotice(result);if(result.ok)clear(file.id);router.refresh();
     }catch{setNotice({ok:false,message:"Không thể hoàn thành thao tác."});}
     finally{end();}
@@ -115,10 +115,10 @@ export default function PhotoManager({photos,coverUrl}:{photos:Photo[];coverUrl:
   return <section className="admin-panel">
     <div className={styles.heading}><div><h2>Album ảnh cưới</h2><p className="small">Dùng chung cho cả hai thiệp và trình chiếu.</p></div><span className={styles.meta}>{photos.length}/{MAX_PHOTOS} ảnh</span></div>
     <div className={styles.upload}>
-      <div><strong>Tải ảnh từ thiết bị</strong><p className="small">JPG, PNG, WebP · Tối đa 30 MB/ảnh · Tự tạo ảnh WebP nhẹ để hiển thị.</p>
+      <div><strong>Tải ảnh từ thiết bị</strong><p className="small">JPG, PNG, WebP · Tối đa 30 MB/ảnh · Tự tối ưu WebP hoặc JPEG, hỗ trợ điện thoại.</p>
       <label className={styles.check}><input type="checkbox" checked={keep} disabled={busy} onChange={e=>setKeep(e.target.checked)}/> Giữ ảnh gốc riêng trong Supabase</label>
-      <p className="small">{keep?"Admin có thể tải lại ảnh nguyên bản; khách chỉ xem bản WebP.":"Chỉ lưu bản WebP; hãy giữ ảnh gốc trên thiết bị hoặc Flickr."}</p></div>
-      <input ref={input} type="file" accept=".jpg,.jpeg,.png,.webp" multiple hidden onChange={e=>{
+      <p className="small">{keep?"Admin có thể tải lại ảnh nguyên bản; khách chỉ xem ảnh tối ưu.":"Chỉ lưu ảnh tối ưu; hãy giữ ảnh gốc trên thiết bị hoặc Flickr."}</p></div>
+      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple hidden onChange={e=>{
         const files=Array.from(e.currentTarget.files??[]);e.currentTarget.value="";void upload(files);
       }}/>
       <button type="button" className="primary" disabled={busy||photos.length>=MAX_PHOTOS} onClick={()=>input.current?.click()}>+ Tải ảnh lên</button>
